@@ -1,0 +1,8 @@
+﻿node_modules/
+*.exe
+*.zip
+*.asar
+config.json
+indice.json
+versoes.json
+
