@@ -404,6 +404,8 @@ async function carregarOpcoes() {
   if (!o) return;
   $('optAutoMount').checked = o.autoMount;
   $('optAutoStart').checked = o.autoStart;
+  if ($('optAutoUpdate')) $('optAutoUpdate').checked = o.autoUpdate !== false;
+  if ($('infoVersaoApp') && o.appVersion) $('infoVersaoApp').textContent = `Versão atual: v${o.appVersion}`;
   $('optCache').value = o.cacheSizeGB;
   if ($('optTempMaxGB')) $('optTempMaxGB').value = o.tempMaxGB || 5;
   if ($('optRamUpload')) $('optRamUpload').value = String(o.ramUploadKB || 131072);
@@ -441,6 +443,7 @@ $('btSalvarOpc').onclick = async () => {
   if (await chamar($('btSalvarOpc'), 'salvarOpcoes', {
     autoMount: $('optAutoMount').checked,
     autoStart: $('optAutoStart').checked,
+    autoUpdate: $('optAutoUpdate') ? $('optAutoUpdate').checked : true,
     cacheSizeGB: parseInt($('optCache').value, 10) || 10,
     tempMaxGB: $('optTempMaxGB') ? parseInt($('optTempMaxGB').value, 10) || 5 : 5,
     ramUploadKB: $('optRamUpload') ? parseInt($('optRamUpload').value, 10) || 131072 : 131072,
@@ -1861,6 +1864,18 @@ if ($('btConectarSteamToolkit')) $('btConectarSteamToolkit').onclick = async () 
   if (!r) return;
   if (r.needInstall) toast('Abrindo GitHub do SteamToolkitMRM para download...');
   else toast(`SteamToolkitMRM sincronizado com "${r.remoteDir}"!`);
+};
+if ($('btVerificarUpdate')) $('btVerificarUpdate').onclick = async () => {
+  const info = await chamar($('btVerificarUpdate'), 'verificarAtualizacao', false);
+  if (!info) return;
+  if (!info.hasUpdate) return toast(`TeleDisco MRM já está atualizado (v${info.currentVersion}).`);
+  const msg = info.isPortable
+    ? `Nova versão ${info.latestTag} disponível! Abrir a página de download no GitHub?`
+    : `Nova versão ${info.latestTag} disponível! Deseja baixar e instalar automaticamente agora?`;
+  if (confirm(msg)) {
+    const r = await chamar($('btVerificarUpdate'), 'verificarAtualizacao', true);
+    if (r && r.installing) toast(`Baixando e instalando ${info.latestTag}... O app será reiniciado.`);
+  }
 };
 
 // ---------- Meu Drive (Gerenciador completo sem precisar montar disco) ----------

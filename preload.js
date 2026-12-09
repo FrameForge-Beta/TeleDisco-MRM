@@ -59,6 +59,7 @@ contextBridge.exposeInMainWorld('api', {
   driveEscolherArquivos: call('driveEscolherArquivos'),
   driveEscolherPastaUpload: call('driveEscolherPastaUpload'),
   conectarSteamToolkit: call('conectarSteamToolkit'),
+  verificarAtualizacao: call('verificarAtualizacao'),
   caminhoArquivoDrop: (file) => {
     try { return webUtils && webUtils.getPathForFile ? webUtils.getPathForFile(file) : (file?.path || ''); }
     catch { return file?.path || ''; }

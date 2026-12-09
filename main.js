@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, Tray, Menu, shell, safeStorage, nativeImage
 const path = require('path');
 const fs = require('fs');
 const { Engine } = require('./src/engine');
+const { verificarAtualizacao, baixarEInstalarAtualizacao } = require('./src/updater');
 const { descriptografarArquivosLocais } = require('./src/cripto');
 const { spawn, execFile } = require('child_process');
 const { winfspInstalled } = require('./src/mount');
@@ -166,6 +167,23 @@ app.whenReady().then(async () => {
   // depois de qualquer login (QR, telefone ou reconexão) monta a unidade sozinho
   engine.onLoggedIn = () => { if (config.autoMount !== false) doMount().then(() => engine.refreshLetters()).catch(() => {}); };
   createWindow();
+  // Verificação silenciosa de atualização automática ao iniciar (ligada por padrão)
+  setTimeout(async () => {
+    if (config.autoUpdate === false || !app.isPackaged) return;
+    try {
+      const isPortable = fs.existsSync(path.join(path.dirname(process.execPath), 'portable.flag'));
+      const info = await verificarAtualizacao({ currentVersion: app.getVersion(), isPortable, log: (m) => engine && engine.log(m) });
+      if (info.hasUpdate && !isPortable && info.setupUrl) {
+        await baixarEInstalarAtualizacao({
+          setupUrl: info.setupUrl,
+          latestTag: info.latestTag,
+          log: (m) => engine && engine.log(m),
+          onBeforeInstall: async () => { quitting = true; if (engine) await engine.shutdown().catch(() => {}); },
+        });
+        app.quit();
+      }
+    } catch {}
+  }, 10000);
   tray = new Tray(nativeImage.createFromPath(iconPath));
   tray.on('click', () => { win.show(); win.focus(); });
   updateTray(engine.state());
@@ -341,6 +359,25 @@ ipcMain.handle('conectarSteamToolkit', wrap(async (remoteDir) => {
   if (r && r.needInstall && r.githubUrl) shell.openExternal(r.githubUrl);
   return r;
 }));
+ipcMain.handle('verificarAtualizacao', wrap(async (instalarAgora) => {
+  const isPortable = fs.existsSync(path.join(path.dirname(process.execPath), 'portable.flag'));
+  const info = await verificarAtualizacao({ currentVersion: app.getVersion(), isPortable, log: (m) => engine && engine.log(m) });
+  if (info.hasUpdate && instalarAgora) {
+    if (!isPortable && info.setupUrl) {
+      await baixarEInstalarAtualizacao({
+        setupUrl: info.setupUrl,
+        latestTag: info.latestTag,
+        log: (m) => engine && engine.log(m),
+        onBeforeInstall: async () => { quitting = true; if (engine) await engine.shutdown().catch(() => {}); },
+      });
+      setTimeout(() => app.quit(), 400);
+      return { ...info, installing: true };
+    }
+    shell.openExternal(info.releaseUrl);
+    return { ...info, openedRelease: true };
+  }
+  return info;
+}));
 
 ipcMain.handle('criarPartilha', wrap(async (o) => {
   if (o && o.origem === 'pc') {
@@ -486,6 +523,8 @@ function setAutoStart(enabled) {
 ipcMain.handle('opcoes', wrap(() => ({
   autoMount: config.autoMount !== false,
   autoStart: getAutoStart(),
+  autoUpdate: config.autoUpdate !== false,
+  appVersion: app.getVersion(),
   letter: config.letter || 'T',
   cacheSizeGB: config.cacheSizeGB || 10,
   tempMaxGB: config.tempMaxGB || 5,
@@ -510,6 +549,7 @@ ipcMain.handle('opcoes', wrap(() => ({
 })));
 ipcMain.handle('salvarOpcoes', wrap((o) => {
   if ('autoMount' in o) config.autoMount = !!o.autoMount;
+  if ('autoUpdate' in o) config.autoUpdate = !!o.autoUpdate;
   if ('cacheSizeGB' in o) engine.setCacheSize(o.cacheSizeGB);
   if ('tempMaxGB' in o) engine.setTempMaxGB(o.tempMaxGB);
   if ('ramUploadKB' in o) engine.setRamUploadKB(o.ramUploadKB);
