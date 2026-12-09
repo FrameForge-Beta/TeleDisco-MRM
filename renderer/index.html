@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TeleDisco MRM</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <aside class="lateral">
+    <div class="marca">
+      <img src="../assets/icon.png" alt="TeleDisco MRM">
+      <div>
+        <b>TeleDisco MRM</b>
+        <small>Telegram como HD</small>
+      </div>
+    </div>
+    <nav>
+      <button class="nav ativo" data-tela="unidade">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zm2 9v3h12v-3H6zm9 1.5a1 1 0 1 0 0 .01V16.5z" />
+        </svg>
+        <span>Unidade</span>
+      </button>
+      <button class="nav" data-tela="drive">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" />
+        </svg>
+        <span>Meu Drive</span>
+      </button>
+      <button class="nav" data-tela="sync">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z" />
+        </svg>
+        <span>Sincronizar</span>
+      </button>
+      <button class="nav" data-tela="pastaSync">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2zm5 9h-2v3h-2v-3H9l3-3 3 3z" />
+        </svg>
+        <span>Sincronia de Pastas</span>
+      </button>
+      <button class="nav" data-tela="partilha">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" />
+        </svg>
+        <span>Partilha de Arquivos</span>
+      </button>
+      <button class="nav" data-tela="cripto">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z" />
+        </svg>
+        <span>Criptografia</span>
+      </button>
+      <button class="nav nav-sempre" data-tela="descripto">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M18 8h-1V6a5 5 0 0 0-9.9-1h2.06A3 3 0 0 1 15 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" />
+        </svg>
+        <span>Descriptografar</span>
+      </button>
+      <button class="nav" data-tela="opcoes">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94c0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.28 7.28 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.88 2h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.66 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.08.63-.08.94s.03.64.08.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.01-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z" />
+        </svg>
+        <span>Configurações</span>
+      </button>
+      <button class="nav" data-tela="registro">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h16v2H4V5zm0 4h16v2H4V9zm0 4h11v2H4v-2zm0 4h11v2H4v-2z" />
+        </svg>
+        <span>Registro</span>
+      </button>
+    </nav>
+    <div class="usuario-box">
+      <div class="usuario" id="usuario"></div>
+    </div>
+    <footer>
+      <b>TeleDisco MRM</b>
+      <small>Unidade virtual no Telegram</small>
+    </footer>
+  </aside>
+
+  <main>
+    <!-- Login: QR Code ou telefone -->
+    <section id="telaLogin" class="tela oculto">
+      <div class="topo-secao topo-com-acao">
+        <div>
+          <h1>Entrar no <span class="neon">Telegram</span></h1>
+          <p class="sub">Depois do login é tudo automático: o canal privado <b>TeleDisco MRM</b> é criado na sua conta e
+            a unidade é montada.</p>
+        </div>
+        <button type="button" class="sec" id="btIrDescriptoOffline">🔓 Descriptografar arquivos offline</button>
+      </div>
+      <p class="erro-inline oculto" id="semChave">Esta cópia do TeleDisco MRM está incompleta (sem a chave do app).</p>
+      <div class="cartao oculto" id="passoReconectando">
+        <h2>Entrando na sua conta...</h2>
+        <p class="dica" id="dicaReconectando">Usando o login salvo. Não precisa escanear de novo.</p>
+        <div class="barra"><i class="anda"></i></div>
+        <div class="acoes"><button class="sec" id="btOutraConta">Entrar com outra conta</button></div>
+      </div>
+      <div class="abas" id="abas">
+        <button class="aba ativo" data-aba="qr">QR Code</button>
+        <button class="aba" data-aba="tel">Telefone</button>
+      </div>
+      <div class="cartao qrcartao" id="passoQr">
+        <div class="qrbox"><img id="qrImg" alt="QR Code de login">
+          <div id="qrCarregando" class="qrcarr">Gerando QR Code…</div>
+        </div>
+        <ol class="passos">
+          <li>Abra o <b>Telegram</b> no celular.</li>
+          <li>Vá em <b>Configurações → Dispositivos → Conectar dispositivo</b>.</li>
+          <li>Aponte a câmera para este QR Code.</li>
+        </ol>
+      </div>
+      <div class="cartao oculto" id="passoTel">
+        <h2>Seu número</h2>
+        <label>Seu número do Telegram (com DDD)<input id="tel" placeholder="+55 00 00000-0000" inputmode="tel"
+            autocomplete="off"></label>
+        <p class="dica" id="telPrevia"></p>
+        <div class="acoes"><button class="prim" id="btCodigo">Enviar código</button></div>
+      </div>
+      <div class="cartao oculto" id="passoCod">
+        <h2>Código</h2>
+        <p class="dica" id="dicaCod">Digite o código que chegou no app do Telegram.</p>
+        <label>Código<input id="cod" inputmode="numeric" maxlength="8" placeholder="12345"></label>
+        <div class="acoes"><button class="prim" id="btEntrar">Entrar</button><button class="sec"
+            id="btVoltarTel">Voltar</button></div>
+      </div>
+      <div class="cartao oculto" id="passoSenha">
+        <h2>Verificação em duas etapas</h2>
+        <p class="dica">Sua conta tem senha de duas etapas. Digite-a para concluir.</p>
+        <label>Senha da nuvem do Telegram<input id="senha" type="password" autocomplete="off"></label>
+        <div class="acoes"><button class="prim" id="btSenha">Confirmar</button></div>
+      </div>
+    </section>
+
+    <!-- Unidade -->
+    <section id="telaUnidade" class="tela oculto">
+      <div class="disco" id="disco">
+        <div class="disco-icone"><img src="../assets/icon.png" alt="TeleDisco MRM"></div>
+        <div class="disco-info">
+          <div class="disco-topo">
+            <h1 id="discoTitulo">TeleDisco MRM</h1>
+          </div>
+          <p id="discoSub" class="sub">Desmontado</p>
+          <div class="barra"><i style="width:2%"></i></div>
+          <small id="discoUso">∞ livre</small>
+        </div>
+        <div class="disco-acoes">
+          <button class="prim" id="btMontar">Montar unidade</button>
+          <button class="prim oculto" id="btAbrir">Abrir no Explorador</button>
+          <button class="sec oculto" id="btDesmontar">Desmontar</button>
+        </div>
+      </div>
+
+      <div class="grade">
+        <div class="numero"><b id="nArq">0</b><span>Arquivos</span></div>
+        <div class="numero"><b id="nPastas">0</b><span>Pastas</span></div>
+        <div class="numero"><b id="nUso">0 B</b><span>No Telegram</span></div>
+        <div class="numero"><b id="nModo">—</b><span>Modo de montagem</span></div>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-cab">
+          <h2>Transferências em andamento</h2>
+        </div>
+        <div id="atividade" class="atividade">
+          <p class="vazio">Nenhuma transferência agora.</p>
+        </div>
+      </div>
+
+      <div class="aviso oculto" id="avisoWinfsp">
+        <span>Falta o componente <b>WinFsp</b>: sem ele a unidade só aceita arquivos de até 50 MB. Ele já vem junto com
+          o app, basta instalar.</span>
+        <button class="prim" id="btWinfsp">Instalar WinFsp</button>
+      </div>
+    </section>
+
+    <!-- Meu Drive (Gerenciador completo estilo Google Drive Web, sem precisar montar o disco) -->
+    <section id="telaDrive" class="tela oculto">
+      <div class="topo-secao topo-com-acao">
+        <div>
+          <h1>Meu Drive</h1>
+          <p class="sub">Gerencie pastas e arquivos direto pelo app — sem precisar montar o disco. Arraste arquivos do
+            PC para esta tela para enviar.</p>
+        </div>
+        <div class="acoes" style="margin-top:0">
+          <button type="button" class="prim" id="btDriveEnviarArqs">⬆ Enviar arquivos</button>
+          <button type="button" class="sec" id="btDriveEnviarPasta">📁 Enviar pasta</button>
+          <button type="button" class="sec" id="btDriveNovaPasta">+ Nova pasta</button>
+        </div>
+      </div>
+
+      <div class="cartao oculto" id="cartaoDriveJob">
+        <div class="cartao-cab">
+          <h2 id="driveJobTit">Enviando...</h2>
+          <button type="button" class="perigo" id="btPararDriveJob">Parar</button>
+        </div>
+        <div class="barra"><i id="driveJobFill" style="width:0%"></i></div>
+        <p class="dica" id="driveJobInfo"></p>
+      </div>
+
+      <div class="cartao oculto" id="wrapDriveNovaPasta">
+        <h2 id="titDriveNovaPasta">Nova pasta</h2>
+        <div class="linha-compacta">
+          <input id="inpDriveNovaPasta" type="text" placeholder="Digite o nome da nova pasta..." spellcheck="false">
+          <button type="button" class="prim" id="btConfirmarDriveNovaPasta">Criar</button>
+          <button type="button" class="sec" id="btCancelarDriveNovaPasta">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="cartao oculto" id="wrapDriveRenomear">
+        <h2 id="titDriveRenomear">Renomear</h2>
+        <div class="linha-compacta">
+          <input id="inpDriveRenomear" type="text" placeholder="Novo nome..." spellcheck="false">
+          <button type="button" class="prim" id="btConfirmarDriveRenomear">Salvar nome</button>
+          <button type="button" class="sec" id="btCancelarDriveRenomear">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="cartao oculto" id="wrapDriveMover">
+        <h2 id="titDriveMover">Mover item</h2>
+        <div class="linha-compacta">
+          <input id="inpDriveMoverDest" type="text" placeholder="Pasta de destino (ex.: / ou /Projetos)" spellcheck="false">
+          <button type="button" class="prim" id="btConfirmarDriveMover">Mover aqui</button>
+          <button type="button" class="sec" id="btCancelarDriveMover">Cancelar</button>
+        </div>
+        <div class="drive-mover-atalhos" id="atalhosDriveMover"></div>
+      </div>
+
+      <div class="cartao explorer-card drive-dropzone" id="dropZoneDrive">
+        <div class="explorer-barra">
+          <button type="button" class="sec explorer-subir" id="btDriveSubir" title="Subir um nível">↑ Subir</button>
+          <div class="explorer-trilha" id="driveTrilha"></div>
+          <span class="dica explorer-resumo" id="driveResumo">0 itens</span>
+          <button type="button" class="sec" id="btDriveAtualizar" title="Atualizar lista">↻</button>
+        </div>
+
+        <div class="explorer-acoes">
+          <input id="filtroDrive" placeholder="Buscar nesta pasta e subpastas..." spellcheck="false">
+          <select id="ordemDrive" aria-label="Ordenar arquivos">
+            <option value="nome">Ordem: Nome (A–Z)</option>
+            <option value="data">Ordem: Mais recentes</option>
+            <option value="tamanho">Ordem: Maior tamanho</option>
+          </select>
+          <div class="drive-view-toggle" role="group" aria-label="Modo de visualização">
+            <button type="button" id="btDriveModoLista" class="ativo" title="Visualização em lista">☰ Lista</button>
+            <button type="button" id="btDriveModoBlocos" title="Visualização em blocos">⊞ Blocos</button>
+          </div>
+        </div>
+
+        <div class="drive-drop-banner oculto" id="driveDropBanner">⬇ Solte arquivos ou pastas aqui para enviar para esta pasta</div>
+
+        <div class="convs drive-lista" id="listaDrive">
+          <p class="vazio">Carregando seu Drive...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sincronizar -->
+    <section id="telaSync" class="tela oculto">
+      <div class="topo-secao">
+        <h1>Sincronizar</h1>
+        <p class="sub">Traz para a unidade os arquivos que você já tem no Telegram, organizados em pastas sem ocupar
+          espaço extra na nuvem.</p>
+      </div>
+
+      <div class="cartao">
+        <h2>Sincronização automática</h2>
+        <p class="dica caminho">TeleDisco\Telegram\<b>Nome da conversa</b>\Fotos · Vídeos · Músicas · Documentos ·
+          Programas · Compactados · Outros</p>
+        <div class="sync-status" id="syncStatus">Ainda não sincronizado.</div>
+        <div class="barra oculto" id="syncBarra"><i class="anda"></i></div>
+        <div class="acoes sync-barra-acoes">
+          <div class="acoes">
+            <button class="prim" id="btSincronizar">Sincronizar agora</button>
+            <button class="perigo oculto" id="btPararSync" type="button">Parar</button>
+          </div>
+          <div class="sync-auto-grupo">
+            <label class="chave"><input type="checkbox" id="optSyncAuto"> Sincronizar sozinho a cada</label>
+            <select id="optSyncMinutos" aria-label="Intervalo de sincronização">
+              <option value="5">5 min</option>
+              <option value="15">15 min</option>
+              <option value="30">30 min</option>
+              <option value="60">1 hora</option>
+              <option value="180">3 horas</option>
+              <option value="360">6 horas</option>
+            </select>
+          </div>
+        </div>
+        <p class="dica">Apagar um arquivo da pasta Telegram tira ele só da unidade: a mensagem original continua no
+          Telegram.</p>
+      </div>
+
+      <div class="cartao">
+        <h2>Conversas para sincronizar</h2>
+        <p class="dica">Marque de onde trazer arquivos para a pasta <b>Telegram</b>.</p>
+        <div class="linha">
+          <input id="filtroConv" placeholder="Procurar conversa..." spellcheck="false">
+          <button class="sec" id="btMarcarMeus">Só os meus</button>
+          <button class="sec" id="btDesmarcar">Desmarcar todos</button>
+        </div>
+        <div class="linha sync-filtros">
+          <select id="filtroTipoConv" title="Filtrar conversas">
+            <option value="todos">Mostrar: Todos</option>
+            <option value="teledisco">Só criados pelo TeleDisco</option>
+            <option value="marcados">Só marcados</option>
+            <option value="desmarcados">Só não marcados</option>
+          </select>
+          <select id="ordemConv" title="Organizar lista">
+            <option value="padrao">Ordem: TeleDisco → Marcados → Outros</option>
+            <option value="marcados">Ordem: Marcados primeiro</option>
+            <option value="az">Ordem: Nome (A–Z)</option>
+            <option value="original">Ordem: Original do Telegram</option>
+          </select>
+        </div>
+        <div class="convs" id="listaConv">
+          <p class="vazio">Abra esta aba conectado para carregar suas conversas.</p>
+        </div>
+        <div class="acoes"><button class="sec" id="btSalvarConv">Salvar escolha</button></div>
+      </div>
+
+      <div class="grade-2">
+        <div class="cartao">
+          <h2>Pastas vinculadas</h2>
+          <p class="dica">Pastas sincronizadas com canais privados ou tópicos (conforme configurado em
+            <b>Configurações
+              → Pastas</b>).
+          </p>
+          <div class="convs" id="listaPastas">
+            <p class="vazio">Nenhuma pasta ainda. Crie uma pasta na unidade ou um canal/tópico no Telegram.</p>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h2>Outros computadores</h2>
+          <p class="dica">Use o TeleDisco MRM em outro computador com a <b>mesma conta</b>. Alterações sincronizam
+            automaticamente em cerca de 1 minuto.</p>
+          <div class="acoes"><button class="sec" id="btBuscar">Buscar mudanças agora</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sincronia de Pastas (PC -> TeleDisco usando monitoramento nativo leve) -->
+    <section id="telaPastaSync" class="tela oculto">
+      <div class="topo-secao topo-com-acao">
+        <div>
+          <h1>Sincronia de Pastas</h1>
+          <p class="sub">Monitora pastas do PC e envia arquivos novos para o TeleDisco sem pesar no sistema.</p>
+        </div>
+        <div class="acoes" style="margin-top:0">
+          <button type="button" class="sec" id="btVerificarPastaSync">Verificar agora</button>
+          <button type="button" class="prim" id="btTogglePastaSync">Pausar</button>
+        </div>
+      </div>
+
+      <div class="cartao oculto" id="cartaoPastaSyncJob">
+        <h2 id="pastaSyncJobTit">Enviando arquivo...</h2>
+        <div class="barra"><i id="pastaSyncJobFill" style="width:0%"></i></div>
+        <p class="dica" id="pastaSyncJobInfo"></p>
+      </div>
+
+      <div class="cartao">
+        <div class="topo-cartao">
+          <h2>Nova pasta vigiada</h2>
+          <span class="badge-normal" id="badgePastaSyncStatus">Parada</span>
+        </div>
+        <div class="grade-2">
+          <label>Pasta do PC a vigiar
+            <div class="linha-compacta">
+              <input id="inpPastaLocalSync" type="text" placeholder="Escolha uma pasta no PC..." readonly>
+              <button type="button" class="sec" id="btEscolherPastaSync">Escolher...</button>
+            </div>
+          </label>
+          <label>Pasta de destino no TeleDisco
+            <div class="linha-compacta">
+              <input id="inpPastaRemotaSync" type="text" value="/" readonly>
+              <button type="button" class="sec" id="btExplorarPastaTeleDiscoSync">Escolher...</button>
+              <button type="button" class="sec" id="btNovaPastaTeleDiscoSync">+ Nova pasta</button>
+            </div>
+            <div class="linha-compacta oculto" id="wrapNovaPastaTeleDiscoSync" style="margin-top:6px">
+              <input id="inpNovaPastaTeleDiscoSync" type="text" placeholder="Nome da nova pasta (ou /Pai/Filha)"
+                spellcheck="false">
+              <button type="button" class="prim" id="btConfirmarNovaPastaSync">Criar</button>
+              <button type="button" class="sec" id="btCancelarNovaPastaSync">Cancelar</button>
+            </div>
+            <p class="dica oculto" id="dicaOndeNovaPastaSync" style="margin-top:4px"></p>
+          </label>
+        </div>
+
+        <div class="explorer-card oculto" id="boxExploradorPastaSync"
+          style="border:1px solid var(--borda);border-radius:12px;padding:12px;background:var(--fundo);">
+          <div class="explorer-barra">
+            <button type="button" class="sec explorer-subir" id="btPastaSyncSubir" title="Subir um nível">↑
+              Subir</button>
+            <div class="explorer-trilha" id="pastaSyncTrilha"></div>
+            <button type="button" class="sec" id="btNovaPastaAquiSync">+ Nova pasta aqui</button>
+            <button type="button" class="prim" id="btUsarPastaAtualSync">Usar esta pasta</button>
+            <button type="button" class="sec" id="btFecharExploradorPastaSync">Fechar</button>
+          </div>
+          <div class="explorer-acoes" style="margin-top:8px">
+            <input id="filtroExploradorPastaSync" placeholder="Filtrar subpastas aqui..." spellcheck="false">
+          </div>
+          <div class="convs" id="listaExploradorPastaSync" style="max-height:220px;margin-top:8px">
+            <p class="vazio">Carregando pastas...</p>
+          </div>
+        </div>
+
+        <label>Após concluir o envio
+          <select id="selModoPastaSync">
+            <option value="mover">Mover para o TeleDisco (envia e remove do PC para liberar espaço)</option>
+            <option value="copiar">Copiar / Espelhar (envia e atualiza alterações, mantendo no PC)</option>
+          </select>
+        </label>
+
+        <div class="grade-2">
+          <label>Quando sincronizar
+            <select id="selEstadoPastaSync">
+              <option value="auto">Automático (vigia alterações em tempo real)</option>
+              <option value="manual">Manual (só ao clicar em Verificar / Sincronizar agora)</option>
+              <option value="pausado">Pausado</option>
+            </select>
+          </label>
+          <label>Histórico de versões antigas (estilo GitHub)
+            <select id="selRetencaoPastaSync">
+              <option value="ultimas:5">Guardar últimas 5 versões</option>
+              <option value="ultimas:10">Guardar últimas 10 versões</option>
+              <option value="dias:30">Guardar versões por 30 dias</option>
+              <option value="dias:90">Guardar versões por 90 dias</option>
+              <option value="sempre:0">Guardar versões para sempre</option>
+              <option value="nenhuma:0">Só versão atual (apagar antiga logo)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grupo-chaves">
+          <label class="chave" id="wrapLixeiraPastaSync"><input type="checkbox" id="chkLixeiraPastaSync" checked> Mover
+            original para a Lixeira do Windows (mais seguro que apagar direto)</label>
+          <label class="chave"><input type="checkbox" id="chkRecursivoPastaSync" checked> Incluir subpastas
+            automaticamente</label>
+          <label class="chave"><input type="checkbox" id="chkIgnorarDevPastaSync" checked> Ignorar pastas pesadas de
+            código (<code>node_modules</code>, <code>.git</code>, <code>dist</code>, <code>build</code>,
+            <code>__pycache__</code>)</label>
+        </div>
+
+        <details class="avancado">
+          <summary>Filtros opcionais (espera, tamanho mínimo e extensões ignoradas)</summary>
+          <div class="grade-3" style="margin-top:10px">
+            <label>Esperar arquivo estabilizar (seg)
+              <input id="inpIdadePastaSync" type="number" min="4" max="86400" value="5">
+            </label>
+            <label>Tamanho mínimo (MB, 0 = todos)
+              <input id="inpMinTamPastaSync" type="number" min="0" step="0.5" value="0">
+            </label>
+            <label>Ignorar extensões extras
+              <input id="inpIgnorarExtPastaSync" type="text" placeholder="Ex.: .log, .bak">
+            </label>
+          </div>
+          <p class="dica" style="margin-top:6px">Arquivos em download (<code>.crdownload</code>, <code>.part</code>,
+            <code>.tmp</code>, <code>~$*</code>) já são ignorados automaticamente até concluírem.
+          </p>
+        </details>
+
+        <div class="acoes">
+          <button type="button" class="prim" id="btAdicionarPastaSync">➕ Adicionar pasta vigiada</button>
+        </div>
+        <p class="dica destaque-info" id="pastaSyncErroMsg"></p>
+      </div>
+
+      <div class="cartao">
+        <h2>Pastas vigiadas configuradas</h2>
+        <p class="dica">Em modo <b>Mover</b>, o arquivo local só é removido depois que o Telegram confirma o envio
+          completo e o índice é salvo. Em <b>Copiar / Espelhar</b>, alterações são reenviadas e versões antigas ficam
+          guardadas conforme a retenção.</p>
+        <div class="lista-regras-sync" id="listaRegrasPastaSync">
+          <p class="vazio">Nenhuma pasta configurada ainda.</p>
+        </div>
+      </div>
+
+      <div class="cartao oculto" id="cartaoVersoesPastaSync">
+        <div class="topo-cartao">
+          <h2 id="titVersoesPastaSync">Histórico de versões</h2>
+          <button type="button" class="sec" id="btFecharVersoesPastaSync">Fechar</button>
+        </div>
+        <p class="dica">Restaure qualquer versão anterior diretamente para a pasta do PC.</p>
+        <div class="lista-regras-sync" id="listaVersoesPastaSync"></div>
+      </div>
+    </section>
+
+    <!-- Partilha de Arquivos (P2P Link Web Temporário + Passe TeleDisco + Receber Partilha) -->
+    <section id="telaPartilha" class="tela oculto">
+      <div class="topo-secao topo-com-acao">
+        <div>
+          <h1>Partilha de Arquivos</h1>
+          <p class="sub">Compartilhe arquivos ou pastas inteiras com prazo de expiração, limite de downloads e senha
+            opcional.</p>
+        </div>
+        <span class="badge-normal" id="badgeStatusTunel">Túnel P2P sob demanda</span>
+      </div>
+
+      <div class="cartao oculto" id="cartaoPartilhaProg">
+        <h2 id="partilhaProgTit">Preparando partilha...</h2>
+        <div class="barra"><i id="partilhaProgFill" style="width:0%"></i></div>
+        <p class="dica" id="partilhaProgInfo"></p>
+      </div>
+
+      <div class="subabas" role="tablist">
+        <button type="button" class="subaba-part ativo" data-subpart="nova">Nova Partilha</button>
+        <button type="button" class="subaba-part" data-subpart="ativas">Partilhas Ativas (<span
+            id="numPartilhasAtivas">0</span>)</button>
+        <button type="button" class="subaba-part" data-subpart="receber">Receber de um Amigo</button>
+      </div>
+
+      <!-- Sub-aba 1: Nova Partilha -->
+      <div class="painel-subaba" data-painelpart="nova">
+        <div class="cartao explorer-card">
+          <div class="cartao-cab">
+            <h2>1. Escolha o arquivo ou pasta para partilhar</h2>
+            <button type="button" class="sec" id="btPartilhaUsarPastaAtual">Selecionar pasta aberta</button>
+          </div>
+          <p class="dica">Pode escolher conteúdo da sua unidade TeleDisco abaixo ou selecionar diretamente um
+            arquivo/pasta do computador:</p>
+          <div class="acoes">
+            <button type="button" class="sec" id="btPartilhaArquivoPc">📄 Escolher arquivo do PC</button>
+            <button type="button" class="sec" id="btPartilhaPastaPc">📁 Escolher pasta do PC</button>
+          </div>
+          <div class="explorer-barra">
+            <button type="button" class="sec explorer-subir" id="btPartSubir">↑ Subir</button>
+            <div class="explorer-trilha" id="partTrilha"></div>
+            <input id="filtroPartilha" placeholder="Buscar..." spellcheck="false"
+              style="max-width:200px;padding:6px 10px">
+          </div>
+          <div class="explorer-conteudo explorer-compacto" id="listaSeletorPartilha">
+            <p class="vazio">Carregando unidade...</p>
+          </div>
+          <div class="part-selecionado" id="boxAlvoPartilha">
+            <span>Selecionado: <b id="txtAlvoPartilha">Nenhum arquivo ou pasta selecionado</b></span>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h2>2. Como deseja partilhar?</h2>
+          <div class="grade-2">
+            <label class="modo-card selecionado" id="cardModoPartWeb">
+              <div class="modo-topo">
+                <input type="radio" name="optModoPartilha" value="web" checked>
+                <b>🌐 Link Direto P2P no Navegador</b>
+              </div>
+              <p class="dica">Gera um link HTTPS público que seu amigo abre direto no navegador (PC ou celular) sem
+                instalar nada, com player de vídeo e download <code>.zip</code> para pastas. Exige que seu TeleDisco MRM
+                esteja aberto.</p>
+            </label>
+            <label class="modo-card" id="cardModoPartTd">
+              <div class="modo-topo">
+                <input type="radio" name="optModoPartilha" value="tdshare">
+                <b>⚡ Passe TeleDisco (funciona com PC desligado)</b>
+              </div>
+              <p class="dica">Para amigos que também têm o TeleDisco MRM: cria um passe criptografado
+                <code>.tdshare</code> na nuvem que seu amigo baixa mesmo com seu computador desligado, apagando tudo ao
+                expirar.
+              </p>
+            </label>
+          </div>
+
+          <div class="grade">
+            <label>Prazo de expiração
+              <select id="optPartExpira">
+                <option value="1">1 hora</option>
+                <option value="2">2 horas</option>
+                <option value="3">3 horas</option>
+                <option value="6">6 horas</option>
+                <option value="12">12 horas</option>
+                <option value="24" selected>24 horas (1 dia)</option>
+                <option value="72">3 dias</option>
+                <option value="168">7 dias (1 semana)</option>
+                <option value="0">Sem expiração</option>
+              </select>
+            </label>
+            <label>Limite de downloads
+              <select id="optPartMaxDl">
+                <option value="0" selected>Ilimitado</option>
+                <option value="1">1 download (autodestruição)</option>
+                <option value="3">3 downloads</option>
+                <option value="5">5 downloads</option>
+                <option value="10">10 downloads</option>
+                <option value="25">25 downloads</option>
+                <option value="100">100 downloads</option>
+              </select>
+            </label>
+            <label>PIN / Senha opcional
+              <input id="optPartPin" type="text" maxlength="64" autocomplete="off"
+                placeholder="Deixe vazio para acesso sem senha">
+            </label>
+          </div>
+
+          <div class="acoes">
+            <button type="button" class="prim" id="btCriarPartilha">🔗 Criar partilha agora</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba 2: Partilhas Ativas -->
+      <div class="painel-subaba oculto" data-painelpart="ativas">
+        <div class="cartao">
+          <div class="cartao-cab">
+            <h2>Links e Passes Ativos</h2>
+          </div>
+          <div class="partilhas-lista" id="listaPartilhasAtivas">
+            <p class="vazio">Nenhuma partilha ativa no momento.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba 3: Receber Partilha de um Amigo -->
+      <div class="painel-subaba oculto" data-painelpart="receber">
+        <div class="cartao">
+          <h2>Receber Passe TeleDisco (.tdshare)</h2>
+          <p class="dica">Cole abaixo o código <code>TDSHARE1:...</code> enviado pelo seu amigo ou carregue o arquivo
+            <code>.tdshare</code>.
+          </p>
+          <div class="acoes">
+            <button type="button" class="sec" id="btCarregarArqTdShare">Carregar arquivo .tdshare</button>
+          </div>
+          <label>Código do Passe TeleDisco
+            <textarea id="inpCodigoReceber" rows="3" placeholder="TDSHARE1:..." spellcheck="false"></textarea>
+          </label>
+          <div class="grade-2">
+            <label>PIN / Senha (se o amigo protegeu com senha)
+              <input id="inpPinReceber" type="text" autocomplete="off" placeholder="Opcional">
+            </label>
+            <label>Onde guardar os arquivos recebidos
+              <select id="optDestinoReceber">
+                <option value="pc">Salvar numa pasta do meu computador</option>
+                <option value="unidade">Guardar direto na minha unidade TeleDisco (\Recebidos)</option>
+              </select>
+            </label>
+          </div>
+          <label id="wrapPastaReceberPc">Pasta de destino no PC
+            <div class="linha-compacta">
+              <input id="inpPastaReceberPc" type="text" placeholder="Padrão (Downloads\TeleDisco-Partilhas)" readonly>
+              <button type="button" class="sec" id="btEscolherPastaReceber">Escolher...</button>
+            </div>
+          </label>
+          <div class="acoes">
+            <button type="button" class="prim" id="btBaixarPasseAmigo">⬇ Receber e Baixar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Criptografia (Explorador visual estilo pastas do Windows + criptografar pastas inteiras) -->
+    <section id="telaCripto" class="tela oculto">
+      <div class="topo-secao topo-com-acao">
+        <div>
+          <h1>Criptografia da Unidade</h1>
+          <p class="sub">Navegue pelas pastas como no Windows Explorer e criptografe arquivos individuais ou pastas
+            inteiras.</p>
+        </div>
+        <div class="acoes">
+          <button type="button" class="sec" id="btCriptoConfig">Senha e Algoritmo</button>
+          <button type="button" class="sec" id="btCriptoRecarregar">Atualizar</button>
+        </div>
+      </div>
+
+      <div class="cartao oculto" id="cartaoCriptoJob">
+        <div class="cartao-cab">
+          <h2 id="criptoJobTitulo">Processando...</h2>
+          <button type="button" class="perigo" id="btPararCriptoJob">Parar</button>
+        </div>
+        <div class="barra"><i id="criptoJobBarra" style="width:0%"></i></div>
+        <p class="dica" id="criptoJobInfo"></p>
+      </div>
+
+      <div class="cartao explorer-card">
+        <!-- Barra de endereço estilo Windows Explorer -->
+        <div class="explorer-barra">
+          <button type="button" class="sec explorer-subir" id="btCriptoSubir" title="Subir um nível">↑ Subir</button>
+          <div class="explorer-trilha" id="criptoTrilha"></div>
+          <span class="dica explorer-resumo" id="criptoResumo">0 arquivos</span>
+        </div>
+
+        <!-- Barra de busca, filtro e ações da pasta aberta -->
+        <div class="explorer-acoes">
+          <input id="filtroCripto" placeholder="Buscar nesta pasta..." spellcheck="false">
+          <select id="estadoCripto" aria-label="Filtrar por estado">
+            <option value="todos">Mostrar tudo</option>
+            <option value="normal">Sem criptografia</option>
+            <option value="enc">Criptografados</option>
+          </select>
+          <button type="button" class="prim" id="btCriptoPastaInteira">🔒 Criptografar esta pasta</button>
+          <button type="button" class="sec" id="btDescriptoPastaInteira">🔓 Descriptografar pasta</button>
+          <button type="button" class="sec" id="btBaixarPastaPc"
+            title="Baixar esta pasta inteira direto para o PC (sem deixar lixo no disco)">⬇ Baixar p/ PC</button>
+        </div>
+
+        <!-- Área visual de pastas e arquivos -->
+        <div class="explorer-conteudo" id="listaCripto">
+          <p class="vazio">Carregando pastas e arquivos...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Descriptografar / Recuperação Offline (100% offline — funciona mesmo sem internet, sem login ou se o Telegram parar) -->
+    <section id="telaDescripto" class="tela oculto">
+      <div class="topo-secao topo-com-acao">
+        <div>
+          <h1>Recuperação Offline (Descriptografar ou Juntar Partes)</h1>
+          <p class="sub">Funciona 100% offline: descriptografa arquivos protegidos (<code>.enc</code>) com sua senha
+            <b>ou</b> junta partes normais sem criptografia (<code>.parte001</code>, <code>.parte002</code>...) baixadas
+            direto do Telegram.
+          </p>
+        </div>
+        <button type="button" class="sec" id="btExportarHtmlOffline">Exportar versão para Navegador (.html)</button>
+      </div>
+
+      <div class="cartao">
+        <h2>1. Escolha os arquivos (.enc ou partes .parte001, .parte002...)</h2>
+        <p class="dica">Selecione arquivos criptografados (<code>.enc</code> / <code>.p001.enc</code>...) <b>ou</b>
+          partes de arquivos grandes sem senha (<code>.parte001</code>, <code>.parte002</code>...). O app junta tudo na
+          ordem certa, descriptografa quando necessário e recria o arquivo original.</p>
+        <div class="acoes">
+          <button type="button" class="prim" id="btEscolherArqsEnc">Selecionar arquivos no PC</button>
+          <button type="button" class="sec oculto" id="btLimparArqsEnc">Limpar seleção</button>
+        </div>
+        <div class="convs" id="listaArqsLocal">
+          <p class="vazio">Nenhum arquivo selecionado (.enc ou .parte001...).</p>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <h2>2. Senha (se criptografado) e pasta de destino</h2>
+        <div class="grade-2">
+          <label>Senha usada na criptografia (opcional para <code>.parte001</code>)
+            <div class="linha-compacta">
+              <input id="inpSenhaLocal" type="password" autocomplete="off"
+                placeholder="Digite a senha apenas se houver arquivos .enc">
+              <button type="button" class="sec" id="btVerSenhaLocal">Ver</button>
+            </div>
+          </label>
+          <label>Salvar arquivos recuperados em
+            <div class="linha-compacta">
+              <input id="inpDestinoLocal" type="text" placeholder="Padrão (Downloads\TeleDisco-Descriptografados)"
+                readonly>
+              <button type="button" class="sec" id="btEscolherDestinoLocal">Escolher...</button>
+            </div>
+          </label>
+        </div>
+
+        <details class="avancado">
+          <summary>Arquivo antigo criado antes do cabeçalho automático? Anexar teledisco-indice.json (opcional)
+          </summary>
+          <div class="linha-compacta" style="margin-top:8px">
+            <input id="inpIndiceLocal" type="text"
+              placeholder="Nenhum índice selecionado (não é necessário para arquivos novos)" readonly>
+            <button type="button" class="sec" id="btEscolherIndiceLocal">Selecionar JSON...</button>
+            <button type="button" class="sec" id="btLimparIndiceLocal">Limpar</button>
+          </div>
+        </details>
+
+        <div class="barra oculto" id="barraDescriptoLocal"><i id="barraDescriptoFill" style="width:0%"></i></div>
+        <p class="dica destaque-info" id="statusDescriptoLocal"></p>
+
+        <div class="acoes">
+          <button type="button" class="prim" id="btExecutarDescriptoLocal">🔓 Descriptografar / Juntar arquivos</button>
+          <button type="button" class="sec oculto" id="btAbrirPastaRecuperada">Abrir pasta com os arquivos</button>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <h2>Garantia de acesso perpétuo (mesmo se o TeleDisco MRM deixar de existir)</h2>
+        <p class="dica">Clique em <b>"Exportar versão para Navegador (.html)"</b> no topo desta tela e guarde esse
+          arquivo <code>.html</code> junto aos seus backups. Ele contém todos os 6 motores criptográficos embutidos
+          (<b>AES-128</b>, <b>ChaCha20</b>, <b>AES-256</b>, <b>Cascata Dupla</b> e <b>Pós-Quântica NIST
+            ML-KEM-1024</b>), além de juntar partes normais (<code>.parte001</code>, <code>.parte002</code>...) sem
+          senha, abrindo em qualquer navegador sem internet.</p>
+      </div>
+    </section>
+
+    <!-- Configurações (organizado de forma direta e intuitiva) -->
+    <section id="telaOpcoes" class="tela oculto">
+      <div class="topo-secao topo-com-acao">
+        <div>
+          <h1>Configurações</h1>
+          <p class="sub">Ajuste o comportamento do disco, desempenho, organização no Telegram e segurança.</p>
+        </div>
+        <button class="prim" id="btSalvarOpc">Salvar configurações</button>
+      </div>
+
+      <div class="subabas" role="tablist">
+        <button type="button" class="subaba ativo" data-subaba="geral">Geral</button>
+        <button type="button" class="subaba" data-subaba="armazenamento">Transferências e Disco</button>
+        <button type="button" class="subaba" data-subaba="pastas">Pastas no Telegram</button>
+        <button type="button" class="subaba" data-subaba="seguranca">Segurança e Conta</button>
+        <button type="button" class="subaba" data-subaba="integracoes">Integrações</button>
+      </div>
+
+      <!-- Sub-aba 1: Geral -->
+      <div class="painel-subaba" data-painel="geral">
+        <div class="cartao">
+          <h2>Disco e Inicialização</h2>
+          <div class="grade-2">
+            <div class="col-opcoes">
+              <label>Nome do disco virtual<input id="optVolumeLabel" type="text" maxlength="32"
+                  placeholder="TeleDisco MRM"></label>
+              <div class="grupo-chaves">
+                <label class="chave"><input type="checkbox" id="optAutoMount"> Montar unidade automaticamente ao
+                  abrir</label>
+                <label class="chave"><input type="checkbox" id="optAutoStart"> Iniciar com o Windows (na
+                  bandeja)</label>
+              </div>
+            </div>
+            <label>Letra da unidade no Windows
+              <div class="linha-compacta">
+                <select id="letra"></select>
+                <button type="button" class="sec oculto" id="btDesmontarOpc">Desmontar unidade</button>
+                <button type="button" class="sec oculto" id="btMontarOpc">Montar agora</button>
+              </div>
+              <span class="dica" id="dicaLetraOpc">Só é possível trocar a letra se a unidade estiver desmontada.</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h2>Miniaturas e Abertura Rápida</h2>
+          <div class="bloco-opcao">
+            <label class="chave"><input type="checkbox" id="optPrevias"> Cache de prévias (abre vídeos, fotos e pastas
+              mais rápido)</label>
+            <p class="dica">Salva apenas o início e o fim de cada arquivo (máx. 1 GB). <span class="destaque-info"
+                id="infoPrevias"></span></p>
+          </div>
+          <div class="divisor"></div>
+          <div class="bloco-opcao">
+            <label class="chave"><input type="checkbox" id="optMiniaturas"> Pré-carregar ícones e miniaturas em segundo
+              plano</label>
+            <p class="dica">Prepara os ícones no cache do Windows sem atrapalhar o uso. <span class="destaque-info"
+                id="infoMiniaturas"></span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba 2: Transferências, Cache e Temporários -->
+      <div class="painel-subaba oculto" data-painel="armazenamento">
+        <div class="cartao">
+          <h2>Download e Cache do Disco Virtual</h2>
+          <div class="grade-2">
+            <label>Velocidade de download (conexões paralelas)
+              <select id="optDownloadParallel">
+                <option value="2">2 conexões — Lento (pouca banda/RAM)</option>
+                <option value="4">4 conexões — Moderado</option>
+                <option value="6">6 conexões — Rápido</option>
+                <option value="8">8 conexões — Muito rápido (Padrão)</option>
+                <option value="12">12 conexões — Turbo</option>
+                <option value="16">16 conexões — Máximo</option>
+              </select>
+            </label>
+            <label>Cache ao abrir/arrastar da unidade
+              <select id="optVfsCacheMode">
+                <option value="writes">Econômico / Proteger SSD (Padrão) — Zero escrita ao baixar</option>
+                <option value="full">Completo — Grava leitura no cache (reabre mais rápido)</option>
+              </select>
+            </label>
+          </div>
+          <div class="grade-2">
+            <label>Limite máximo do cache local (GB)<input id="optCache" type="number" min="1" max="500"></label>
+            <label>Pasta do cache local
+              <div class="linha-compacta">
+                <input id="optCacheDir" type="text" placeholder="Padrão (pasta de dados do app)" readonly>
+                <button type="button" class="sec" id="btEscolherCache">Escolher...</button>
+                <button type="button" class="sec" id="btPadraoCache">Padrão</button>
+              </div>
+            </label>
+          </div>
+          <p class="dica">Reutiliza sempre a mesma pasta de cache e poda excessos a cada 30s. Mudanças de cache ou
+            velocidade valem na próxima montagem.</p>
+        </div>
+
+        <div class="cartao">
+          <h2>Envio de Arquivos (Disco Temporário vs RAM)</h2>
+          <label class="chave"><input type="checkbox" id="optUsarTemp"> Gravar arquivos temporários em disco ao enviar
+            (divide &gt; 2 GB em partes)</label>
+          <p class="dica" id="avisoSemTemp">Desativar economiza espaço e escritas no SSD; aumente a memória RAM abaixo
+            para manter velocidade máxima.</p>
+          <div class="grade-2">
+            <label id="wrapRamUpload">RAM máxima no envio direto (sem disco)
+              <select id="optRamUpload">
+                <option value="512">512 KB — Mínimo (1 conexão · mais lento)</option>
+                <option value="32768">32 MB — Leve (4 conexões paralelas)</option>
+                <option value="131072">128 MB — Equilibrado / Recomendado (8 conexões)</option>
+                <option value="524288">512 MB — Rápido (10 conexões)</option>
+                <option value="1048576">1 GB — Alto (12 conexões)</option>
+                <option value="1572864">1,5 GB — Muito alto (12 conexões)</option>
+                <option value="2097152">2 GB — Máximo (12 conexões · parte inteira em RAM)</option>
+              </select>
+            </label>
+            <label>Limite máximo dos temporários (GB)<input id="optTempMaxGB" type="number" min="1" max="500"></label>
+          </div>
+          <label>Pasta dos arquivos temporários (usada quando temporários estão ativos ou acima)
+            <div class="linha-compacta">
+              <input id="optTempDir" type="text" placeholder="Padrão (pasta de dados do app)" readonly>
+              <button type="button" class="sec" id="btEscolherTemp">Escolher...</button>
+              <button type="button" class="sec" id="btPadraoTemp">Padrão</button>
+            </div>
+          </label>
+          <p class="dica aviso-suave" id="infoRamUpload">Reserva até 128 MB de RAM apenas durante o envio direto e
+            libera ao concluir. Arquivos maiores que o limite de temporários vão direto em streaming.</p>
+        </div>
+
+        <div class="cartao">
+          <h2>Limpeza de Cache e Temporários</h2>
+          <p class="dica destaque-info" id="infoCacheTemp"></p>
+          <div class="grade-2">
+            <label>Limpeza automática
+              <select id="optLimpezaAuto">
+                <option value="0">Desativada (apenas manual)</option>
+                <option value="6">A cada 6 horas</option>
+                <option value="24">A cada 24 horas (1 dia)</option>
+                <option value="72">A cada 3 dias</option>
+                <option value="168">A cada 7 dias</option>
+                <option value="720">A cada 30 dias</option>
+              </select>
+            </label>
+            <div class="acoes alinhar-base">
+              <button type="button" class="sec" id="btLimparCacheTemp">Limpar cache e temporários</button>
+              <button type="button" class="sec" id="btLimparPrevias">Limpar prévias</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba 3: Pastas no Telegram -->
+      <div class="painel-subaba oculto" data-painel="pastas">
+        <div class="cartao">
+          <h2>Como organizar pastas criadas na unidade</h2>
+          <p class="dica">Define como novas pastas da raiz ficam guardadas no Telegram (arquivos antigos continuam
+            acessíveis ao trocar).</p>
+          <div class="modos-lista">
+            <label class="modo-card">
+              <div class="modo-topo">
+                <input type="radio" name="optModoPastas" value="topicos">
+                <b>Supergrupo único com tópicos / subcanais</b>
+                <span class="badge-rec">Recomendado</span>
+              </div>
+              <p class="dica"><span class="pro">Prós:</span> usa 1 único supergrupo (evita o limite de canais) e
+                organiza em abas no celular. <span class="contra">Contras:</span> apenas 1 nível de tópicos no Telegram.
+              </p>
+            </label>
+
+            <label class="modo-card">
+              <div class="modo-topo">
+                <input type="radio" name="optModoPastas" value="unico">
+                <b>Canal único (pastas apenas no índice)</b>
+              </div>
+              <p class="dica"><span class="pro">Prós:</span> pastas ilimitadas e menor risco de limites do Telegram.
+                <span class="contra">Contras:</span> arquivos ficam juntos no mesmo canal ao abrir pelo celular.
+              </p>
+            </label>
+
+            <label class="modo-card">
+              <div class="modo-topo">
+                <input type="radio" name="optModoPastas" value="canais">
+                <b>1 canal privado por pasta (modo clássico)</b>
+              </div>
+              <p class="dica"><span class="pro">Prós:</span> cada pasta vira um canal privado separado. <span
+                  class="contra">Contras:</span> consome o limite de canais da conta se criar muitas pastas.</p>
+            </label>
+          </div>
+          <div class="acoes oculto" id="wrapMigrarSupergrupo">
+            <button type="button" class="sec" id="btMigrarSupergrupo">🔄 Transferir pastas antigas para o
+              Supergrupo</button>
+            <label class="chave"><input type="checkbox" id="optApagarCanaisMigracao" checked> Apagar os canais antigos
+              após transferir</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba 4: Segurança e Conta -->
+      <div class="painel-subaba oculto" data-painel="seguranca">
+        <div class="cartao">
+          <h2>Criptografia Automática (Novos Envios)</h2>
+          <div class="grade-2">
+            <label>Quando criptografar
+              <select id="optCryptoModo">
+                <option value="desligada">Desativada (arquivos normais)</option>
+                <option value="pastas">Apenas pastas escolhidas</option>
+                <option value="tudo">Todos os novos arquivos enviados</option>
+              </select>
+            </label>
+            <label>Algoritmo (do mais leve ao pós-quântico)
+              <select id="optCryptoAlg">
+                <option value="aes-128-ctr">Leve e Ultra-rápida — AES-128-CTR</option>
+                <option value="chacha20">Leve Moderna — ChaCha20-256</option>
+                <option value="aes-256-ctr">Equilibrada (Padrão) — AES-256-CTR</option>
+                <option value="cascade-aes256-chacha20">Pesada (Dupla) — Cascata AES-256 + ChaCha20</option>
+                <option value="pqc-mlkem1024-aes256">Pós-Quântica — NIST ML-KEM-1024 + AES-256</option>
+                <option value="pqc-mlkem1024-cascade">Pós-Quântica Extrema — ML-KEM-1024 + Cascata</option>
+              </select>
+            </label>
+          </div>
+          <p class="dica aviso-suave" id="infoCryptoAlg"></p>
+          <div class="grade-2">
+            <label>Senha de criptografia
+              <div class="linha-compacta">
+                <input id="optCryptoSenha" type="password" autocomplete="off"
+                  placeholder="Digite ou gere uma senha forte">
+                <button type="button" class="sec" id="btVerSenha" title="Mostrar ou ocultar senha">Ver</button>
+                <button type="button" class="sec" id="btAbrirGerador"
+                  title="Abrir gerador de senha forte">Gerar</button>
+              </div>
+            </label>
+            <label id="wrapCryptoPastas">Pastas para criptografar (ex.: /Cofre, /Documentos)
+              <input id="optCryptoPastas" type="text" placeholder="/Cofre, /Documentos">
+            </label>
+          </div>
+          <p class="dica" id="infoCryptoSenha">A senha fica salva cifrada apenas neste PC. Guarde uma cópia (ex.:
+            Bitwarden/KeePassXC) — sem ela não é possível abrir arquivos <code>.enc</code>.</p>
+        </div>
+
+        <div class="cartao">
+          <h2>Conta, Backup e Recuperação</h2>
+          <p class="dica">Canal principal: <b id="nomeCanal">TeleDisco MRM</b> (índice salvo e fixado no canal). Para
+            recuperar arquivos mesmo se o app for descontinuado, use a aba <b>Descriptografar</b> ou salve o guia
+            técnico abaixo.</p>
+          <div class="acoes">
+            <button type="button" class="sec" id="btBackup">Salvar índice no Telegram</button>
+            <button type="button" class="sec" id="btDados">Abrir pasta de dados</button>
+            <button type="button" class="sec" id="btExportarGuia">Salvar guia de recuperação (.txt)</button>
+            <button type="button" class="perigo" id="btSair">Sair da conta</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba 5: Integrações (SteamToolkitMRM) -->
+      <div class="painel-subaba oculto" data-painel="integracoes">
+        <div class="cartao" id="cartaoSteamToolkit">
+          <div class="topo-cartao">
+            <h2>SteamToolkitMRM (Backups da Steam)</h2>
+            <span class="badge-normal" id="badgeSteamToolkit">Verificando...</span>
+          </div>
+          <p class="dica" id="infoSteamToolkit">Sincronize backups de jogos da Steam direto com o TeleDisco MRM, respeitando backups fixados (protegidos contra exclusão automática).</p>
+          <label>Pasta de destino no TeleDisco para os backups da Steam
+            <div class="linha-compacta">
+              <input id="inpPastaSteamToolkit" type="text" value="/SteamBackups" placeholder="/SteamBackups" readonly>
+              <button type="button" class="sec" id="btExplorarPastaSteamToolkit">Escolher...</button>
+              <button type="button" class="sec" id="btNovaPastaSteamToolkit">+ Nova pasta</button>
+            </div>
+            <div class="linha-compacta oculto" id="wrapNovaPastaSteamToolkit" style="margin-top:6px">
+              <input id="inpNovaPastaSteamToolkit" type="text" placeholder="Nome da nova pasta (ou /Pai/Filha)" spellcheck="false">
+              <button type="button" class="prim" id="btConfirmarNovaPastaSteam">Criar</button>
+              <button type="button" class="sec" id="btCancelarNovaPastaSteam">Cancelar</button>
+            </div>
+            <p class="dica oculto" id="dicaOndeNovaPastaSteam" style="margin-top:4px"></p>
+          </label>
+
+          <div class="explorer-card oculto" id="boxExploradorSteamToolkit" style="border:1px solid var(--borda);border-radius:12px;padding:12px;background:var(--fundo);">
+            <div class="explorer-barra">
+              <button type="button" class="sec explorer-subir" id="btSteamSubir" title="Subir um nível">↑ Subir</button>
+              <div class="explorer-trilha" id="steamTrilha"></div>
+              <button type="button" class="sec" id="btNovaPastaAquiSteam">+ Nova pasta aqui</button>
+              <button type="button" class="prim" id="btUsarPastaAtualSteam">Usar esta pasta</button>
+              <button type="button" class="sec" id="btFecharExploradorSteam">Fechar</button>
+            </div>
+            <div class="explorer-acoes" style="margin-top:8px">
+              <input id="filtroExploradorSteam" placeholder="Filtrar subpastas aqui..." spellcheck="false">
+            </div>
+            <div class="convs" id="listaExploradorSteam" style="max-height:220px;margin-top:8px"><p class="vazio">Carregando pastas...</p></div>
+          </div>
+
+          <div class="acoes">
+            <button type="button" class="prim" id="btConectarSteamToolkit">🎮 Sincronizar com SteamToolkitMRM</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registro -->
+    <section id="telaRegistro" class="tela oculto">
+      <div class="topo-secao">
+        <h1>Registro de atividades</h1>
+        <p class="sub">Eventos técnicos e diagnóstico em tempo real.</p>
+      </div>
+      <pre id="log" class="log"></pre>
+    </section>
+
+    <!-- Modal: Gerador de senha forte -->
+    <div id="modalGerador" class="modal-fundo oculto" role="dialog" aria-modal="true" aria-labelledby="titGerador">
+      <div class="modal-caixa">
+        <div class="modal-topo">
+          <h2 id="titGerador">Gerador de palavra-passe</h2>
+          <button type="button" class="modal-fechar" id="btFecharGeradorX" aria-label="Fechar">✕</button>
+        </div>
+
+        <div class="gerador-preview">
+          <div id="genSaida" class="gen-saida" aria-live="polite"></div>
+          <div class="gen-acoes-inline">
+            <button type="button" class="icon-btn" id="btGenNovo" title="Gerar nova palavra-passe">↻</button>
+            <button type="button" class="icon-btn" id="btGenCopiar" title="Copiar palavra-passe">⧉</button>
+          </div>
+        </div>
+
+        <div class="gen-secao-titulo">Opções</div>
+
+        <div class="gen-bloco">
+          <label>Comprimento
+            <input id="genComprimento" type="number" min="12" max="128" value="40">
+          </label>
+          <p class="dica">O valor deve estar entre 12 e 128 caracteres.</p>
+        </div>
+
+        <div class="gen-bloco">
+          <div class="gen-subtitulo">Incluir</div>
+          <div class="gen-checks">
+            <label class="chave"><input type="checkbox" id="genMaiusc" checked> A-Z</label>
+            <label class="chave"><input type="checkbox" id="genMinusc" checked> a-z</label>
+            <label class="chave"><input type="checkbox" id="genNums" checked> 0-9</label>
+            <label class="chave"><input type="checkbox" id="genSimb" checked> !@#$%^&amp;*</label>
+          </div>
+          <div class="grade-2">
+            <label>Mínimo de números
+              <input id="genMinNums" type="number" min="0" max="64" value="9">
+            </label>
+            <label>Mínimo de caracteres especiais
+              <input id="genMinSimb" type="number" min="0" max="64" value="9">
+            </label>
+          </div>
+          <label class="chave"><input type="checkbox" id="genSemAmbiguos"> Evitar caracteres ambíguos (l, I, 1, O,
+            0)</label>
+        </div>
+
+        <div class="modal-rodape">
+          <button type="button" class="sec" id="btFecharGerador">Fechar</button>
+          <button type="button" class="prim" id="btUsarSenhaGerada">Usar esta senha</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast oculto"></div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "teledisco-mrm",
+  "version": "0.9.2",
+  "description": "TeleDisco MRM - use o Telegram como uma unidade de disco ilimitada no Windows",
+  "main": "main.js",
+  "author": "MRM",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@noble/ciphers": "^2.4.0",
+    "@noble/post-quantum": "^0.7.1",
+    "big-integer": "^1.6.52",
+    "qrcode": "^1.5.4",
+    "telegram": "^2.26.22"
+  }
+}
