@@ -10,6 +10,7 @@
 [![Plataforma](https://img.shields.io/badge/Windows-10_%2F_11_(x64)-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/FrameForge-Beta/TeleDisco-MRM/releases/latest)
 [![Stack](https://img.shields.io/badge/Electron-Node.js-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![Criptografia](https://img.shields.io/badge/Criptografia-Pós--Quântica_ML--KEM--1024-8B5CF6?style=for-the-badge&logo=shield&logoColor=white)](#-segurança-e-criptografia-perpétua)
+[![Licença](https://img.shields.io/badge/Licença-MIT-00C853?style=for-the-badge)](LICENSE)
 
 <br/>
 
@@ -139,4 +140,4 @@ npm start
 
 ## 📄 Licença
 
-Projeto **Open Source** distribuído pela equipa **FrameForge-Beta**.
+Este projeto está licenciado sob os termos da **Licença MIT**. Consulta o ficheiro [LICENSE](LICENSE) para mais detalhes.
