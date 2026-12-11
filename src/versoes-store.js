@@ -138,6 +138,75 @@ class VersoesStore {
     return out;
   }
 
+  contarPorPrefixo(prefixPath) {
+    this._ensureLoaded();
+    const pref = keyOf(norm(prefixPath || '/'));
+    let arquivos = 0;
+    let versoes = 0;
+    let tamanhoTotal = 0;
+    for (const entry of this.files.values()) {
+      const ek = keyOf(entry.path);
+      if (pref !== '/' && ek !== pref && !ek.startsWith(pref + '/')) continue;
+      if (!entry.versoes || !entry.versoes.length) continue;
+      arquivos++;
+      versoes += entry.versoes.length;
+      for (const v of entry.versoes) tamanhoTotal += Number(v.size) || 0;
+    }
+    return { arquivos, versoes, tamanhoTotal };
+  }
+
+  removerVersao(filePath, versionId) {
+    this._ensureLoaded();
+    const k = keyOf(norm(filePath));
+    const entry = this.files.get(k);
+    if (!entry || !Array.isArray(entry.versoes)) return [];
+    const idx = entry.versoes.findIndex((x) => x.id === versionId);
+    if (idx === -1) return [];
+    const [removed] = entry.versoes.splice(idx, 1);
+    if (!entry.versoes.length) this.files.delete(k);
+    this._scheduleSave();
+    return (removed && removed.parts) ? removed.parts : [];
+  }
+
+  limparPorPrefixo(prefixPath) {
+    this._ensureLoaded();
+    const pref = keyOf(norm(prefixPath || '/'));
+    const removedParts = [];
+    let mudou = false;
+    for (const [k, entry] of [...this.files.entries()]) {
+      const ek = keyOf(entry.path);
+      if (pref !== '/' && ek !== pref && !ek.startsWith(pref + '/')) continue;
+      for (const v of entry.versoes || []) {
+        removedParts.push(...(v.parts || []));
+      }
+      this.files.delete(k);
+      mudou = true;
+    }
+    if (mudou) this._scheduleSave();
+    return removedParts;
+  }
+
+  aplicarRetencao(prefixPath, retencao) {
+    this._ensureLoaded();
+    if (!retencao || retencao.tipo === 'sempre') return [];
+    const pref = keyOf(norm(prefixPath || '/'));
+    const removedParts = [];
+    let mudou = false;
+    for (const [k, entry] of [...this.files.entries()]) {
+      const ek = keyOf(entry.path);
+      if (pref !== '/' && ek !== pref && !ek.startsWith(pref + '/')) continue;
+      const { kept, removedParts: rem } = this._podarLista(entry.versoes || [], retencao);
+      if (rem.length) {
+        removedParts.push(...rem);
+        mudou = true;
+        if (kept.length) entry.versoes = kept;
+        else this.files.delete(k);
+      }
+    }
+    if (mudou) this._scheduleSave();
+    return removedParts;
+  }
+
   obterVersao(filePath, versionId) {
     this._ensureLoaded();
     const entry = this.files.get(keyOf(norm(filePath)));

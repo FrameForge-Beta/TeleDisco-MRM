@@ -50,6 +50,8 @@ contextBridge.exposeInMainWorld('api', {
   pastaSyncRestaurar: call('pastaSyncRestaurar'),
   pastaSyncListarVersoes: call('pastaSyncListarVersoes'),
   pastaSyncRestaurarVersao: call('pastaSyncRestaurarVersao'),
+  pastaSyncRemoverVersao: call('pastaSyncRemoverVersao'),
+  pastaSyncLimparVersoes: call('pastaSyncLimparVersoes'),
   driveListar: call('driveListar'),
   driveUpload: call('driveUpload'),
   driveCancelarUpload: call('driveCancelarUpload'),

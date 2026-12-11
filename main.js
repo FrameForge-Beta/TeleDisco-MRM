@@ -333,6 +333,8 @@ ipcMain.handle('pastaSyncVerificar', wrap((id) => engine.pastaSync.verificarAgor
 ipcMain.handle('pastaSyncRestaurar', wrap((id, apenasFaltantes) => engine.pastaSync.restaurarParaPc(id, apenasFaltantes !== false)));
 ipcMain.handle('pastaSyncListarVersoes', wrap((id) => engine.pastaSync.listarVersoesRegra(id)));
 ipcMain.handle('pastaSyncRestaurarVersao', wrap((filePath, versionId, ruleId) => engine.pastaSync.restaurarVersao(filePath, versionId, ruleId)));
+ipcMain.handle('pastaSyncRemoverVersao', wrap((filePath, versionId) => engine.pastaSync.removerVersao(filePath, versionId)));
+ipcMain.handle('pastaSyncLimparVersoes', wrap((id) => engine.pastaSync.limparVersoesRegra(id)));
 
 ipcMain.handle('driveListar', wrap((o) => engine.listarDrive(o)));
 ipcMain.handle('driveUpload', wrap((pasta, caminhos) => engine.driveUploadArquivos(pasta, caminhos)));

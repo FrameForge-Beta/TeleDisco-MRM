@@ -1422,7 +1422,7 @@ function renderPastaSync(ps) {
   const assin = JSON.stringify(regras.map((r) => [
     r.id, r.localDir, r.remoteDir, r.estado || (r.ativo ? 'auto' : 'pausado'),
     r.modo, r.lixeira, r.retencaoTipo, r.retencaoValor,
-    r.totalEnviados || 0, r.ultimoEnvio || 0,
+    r.totalEnviados || 0, r.ultimoEnvio || 0, r.versoesCount || 0,
     r.recursivo, r.ignorarPastasDev, r.minIdadeSeg, r.minTamMB,
   ]));
   if (assin === ultimoPastaSyncAssin) return;
@@ -1511,7 +1511,8 @@ function renderPastaSync(ps) {
 
     const bHist = document.createElement('button');
     bHist.type = 'button'; bHist.className = 'sec';
-    bHist.textContent = 'Versões';
+    bHist.textContent = r.versoesCount ? `🕒 Versões (${r.versoesCount})` : '🕒 Versões';
+    bHist.title = 'Ver, restaurar ou limitar versões antigas desta pasta';
     bHist.onclick = () => abrirVersoesRegra(r);
 
     const selModo = document.createElement('select');
@@ -1625,66 +1626,267 @@ if ($('btConfirmarNovaPastaSync')) $('btConfirmarNovaPastaSync').onclick = execu
 if ($('inpNovaPastaTeleDiscoSync')) $('inpNovaPastaTeleDiscoSync').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); executarCriarPastaTeleDisco(); }
 });
+let regraVersoesAtual = null;
+let itensVersoesCache = [];
+let versoesExpandidas = false;
+
+function lerRetencaoSelect(selEl, customEl) {
+  const [tipo, valStr] = (selEl?.value || 'ultimas:5').split(':');
+  if (valStr === 'custom') {
+    const n = Math.max(1, Math.min(500, Math.floor(Number(customEl?.value) || 5)));
+    return { retencaoTipo: 'ultimas', retencaoValor: n };
+  }
+  return { retencaoTipo: tipo, retencaoValor: Number(valStr) || 5 };
+}
+
+function aplicarRetencaoNosControles(selEl, customEl, tipo, valor) {
+  if (!selEl) return;
+  const val = Number(valor) || 5;
+  const chave = tipo === 'nenhuma' ? 'nenhuma:0'
+    : tipo === 'sempre' ? 'sempre:0'
+    : `${tipo}:${val}`;
+  const existe = [...selEl.options].some((o) => o.value === chave);
+  if (existe) {
+    selEl.value = chave;
+    if (customEl) customEl.classList.add('oculto');
+  } else if (tipo === 'ultimas') {
+    selEl.value = 'ultimas:custom';
+    if (customEl) {
+      customEl.value = String(val);
+      customEl.classList.remove('oculto');
+    }
+  } else {
+    selEl.value = 'ultimas:5';
+    if (customEl) customEl.classList.add('oculto');
+  }
+}
+
+if ($('selRetencaoPastaSync')) {
+  $('selRetencaoPastaSync').onchange = () => {
+    const ehCustom = $('selRetencaoPastaSync').value === 'ultimas:custom';
+    if ($('inpRetencaoCustomPastaSync')) $('inpRetencaoCustomPastaSync').classList.toggle('oculto', !ehCustom);
+  };
+}
+if ($('selRetencaoRegraAtual')) {
+  $('selRetencaoRegraAtual').onchange = () => {
+    const ehCustom = $('selRetencaoRegraAtual').value === 'ultimas:custom';
+    if ($('inpRetencaoRegraCustom')) $('inpRetencaoRegraCustom').classList.toggle('oculto', !ehCustom);
+  };
+}
+
+function renderListaVersoesAtual() {
+  const lista = $('listaVersoesPastaSync');
+  const resumoEl = $('resumoVersoesPastaSync');
+  const btLimpar = $('btLimparVersoesPastaSync');
+  if (!lista || !regraVersoesAtual) return;
+
+  const r = regraVersoesAtual;
+  const filtro = ($('filtroVersoesPastaSync')?.value || '').trim().toLowerCase();
+  const base = r.remoteDir === '/' ? '/' : r.remoteDir.replace(/\/+$/, '');
+
+  const filtrados = itensVersoesCache.filter((item) => {
+    if (!filtro) return true;
+    return item.path.toLowerCase().includes(filtro);
+  });
+
+  const totalVersoes = itensVersoesCache.reduce((acc, it) => acc + (it.versoes ? it.versoes.length : 0), 0);
+  const totalBytes = itensVersoesCache.reduce((acc, it) => acc + (it.versoes || []).reduce((s, v) => s + (v.size || 0), 0), 0);
+  if (resumoEl) {
+    resumoEl.textContent = totalVersoes
+      ? `${itensVersoesCache.length} arquivo(s) · ${totalVersoes} versão(ões) antiga(s) · ${fmt(totalBytes)}`
+      : 'Nenhuma versão antiga salva para esta pasta.';
+  }
+  if (btLimpar) btLimpar.classList.toggle('oculto', totalVersoes === 0);
+
+  if (!filtrados.length) {
+    lista.innerHTML = itensVersoesCache.length
+      ? '<p class="vazio">Nenhum arquivo corresponde ao filtro.</p>'
+      : '<p class="vazio">Nenhuma versão antiga salva para esta pasta ainda.</p>';
+    return;
+  }
+
+  // Agrupar por subpasta relativa
+  const grupos = new Map();
+  for (const item of filtrados) {
+    let rel = item.path;
+    if (base !== '/' && rel.toLowerCase().startsWith(base.toLowerCase() + '/')) {
+      rel = rel.slice(base.length + 1);
+    } else if (base === '/' && rel.startsWith('/')) {
+      rel = rel.slice(1);
+    }
+    const idx = rel.lastIndexOf('/');
+    const subpasta = idx >= 0 ? rel.slice(0, idx) : 'Raiz da pasta';
+    const nomeArq = idx >= 0 ? rel.slice(idx + 1) : rel;
+    if (!grupos.has(subpasta)) grupos.set(subpasta, []);
+    grupos.get(subpasta).push({ item, nomeArq });
+  }
+
+  lista.innerHTML = '';
+  for (const [subpasta, arquivos] of grupos.entries()) {
+    const grp = document.createElement('div');
+    grp.className = 'versao-pasta-grupo';
+
+    const cab = document.createElement('div');
+    cab.className = 'versao-pasta-cab';
+    const cabNome = document.createElement('span');
+    cabNome.textContent = '📁 ' + subpasta;
+    const cabCont = document.createElement('span');
+    cabCont.textContent = `${arquivos.length} arquivo(s)`;
+    cab.append(cabNome, cabCont);
+    grp.appendChild(cab);
+
+    for (const { item, nomeArq } of arquivos) {
+      const det = document.createElement('details');
+      det.className = 'versao-arquivo-detalhes';
+      if (versoesExpandidas || filtrados.length <= 3) det.open = true;
+
+      const sum = document.createElement('summary');
+      sum.className = 'versao-arquivo-resumo';
+      const nomeEl = document.createElement('span');
+      nomeEl.className = 'versao-arquivo-nome';
+      nomeEl.textContent = '📄 ' + nomeArq;
+      const metaEl = document.createElement('span');
+      metaEl.className = 'versao-arquivo-meta';
+      const ult = item.versoes[0];
+      const badge = document.createElement('span');
+      badge.className = 'versao-badge';
+      badge.textContent = `${item.versoes.length} ${item.versoes.length === 1 ? 'versão' : 'versões'}`;
+      const ultTxt = document.createElement('span');
+      ultTxt.textContent = ult ? quando(ult.savedAt) : '';
+      metaEl.append(ultTxt, badge);
+      sum.append(nomeEl, metaEl);
+      det.appendChild(sum);
+
+      const boxItens = document.createElement('div');
+      boxItens.className = 'versao-lista-itens';
+      item.versoes.forEach((v, idx) => {
+        const row = document.createElement('div');
+        row.className = 'versao-item-row';
+        const info = document.createElement('span');
+        info.className = 'regra-sync-meta';
+        const tagRec = idx === 0 ? ' · Mais recente' : '';
+        info.textContent = `Salva em ${quando(v.savedAt)} · ${fmt(v.size)}${v.enc ? ' · 🔒' : ''}${tagRec}`;
+
+        const acs = document.createElement('div');
+        acs.className = 'versao-item-acoes';
+
+        const bRes = document.createElement('button');
+        bRes.type = 'button';
+        bRes.className = 'prim';
+        bRes.textContent = 'Restaurar';
+        bRes.onclick = async () => {
+          if (!confirm(`Restaurar esta versão de "${nomeArq}" para "${r.localDir}" (sobrescrevendo se existir)?`)) return;
+          const ok = await chamar(bRes, 'pastaSyncRestaurarVersao', item.path, v.id, r.id);
+          if (ok) toast(`Versão restaurada em: ${ok.destPath}`);
+        };
+
+        const bDel = document.createElement('button');
+        bDel.type = 'button';
+        bDel.className = 'perigo';
+        bDel.textContent = 'Apagar';
+        bDel.title = 'Remover esta versão antiga do histórico e do Telegram';
+        bDel.onclick = async () => {
+          if (!confirm(`Apagar permanentemente esta versão antiga de "${nomeArq}"?`)) return;
+          const ok = await chamar(bDel, 'pastaSyncRemoverVersao', item.path, v.id);
+          if (ok) {
+            item.versoes = item.versoes.filter((x) => x.id !== v.id);
+            if (!item.versoes.length) {
+              itensVersoesCache = itensVersoesCache.filter((x) => x.path !== item.path);
+            }
+            renderListaVersoesAtual();
+            toast('Versão antiga removida.');
+          }
+        };
+
+        acs.append(bRes, bDel);
+        row.append(info, acs);
+        boxItens.appendChild(row);
+      });
+      det.appendChild(boxItens);
+      grp.appendChild(det);
+    }
+    lista.appendChild(grp);
+  }
+}
+
 async function abrirVersoesRegra(r) {
   const card = $('cartaoVersoesPastaSync');
   const lista = $('listaVersoesPastaSync');
   if (!card || !lista) return;
+  regraVersoesAtual = r;
+  versoesExpandidas = false;
+  if ($('btToggleExpandirVersoes')) $('btToggleExpandirVersoes').textContent = 'Expandir tudo';
+  if ($('filtroVersoesPastaSync')) $('filtroVersoesPastaSync').value = '';
   $('titVersoesPastaSync').textContent = `Histórico de versões — ${r.remoteDir}`;
+  aplicarRetencaoNosControles($('selRetencaoRegraAtual'), $('inpRetencaoRegraCustom'), r.retencaoTipo, r.retencaoValor);
   card.classList.remove('oculto');
   lista.innerHTML = '<p class="vazio">Carregando versões...</p>';
   const itens = await chamar(null, 'pastaSyncListarVersoes', r.id);
-  if (!itens || !itens.length) {
-    lista.innerHTML = '<p class="vazio">Nenhuma versão antiga salva para esta pasta ainda.</p>';
-    return;
-  }
-  lista.innerHTML = '';
-  for (const item of itens) {
-    const box = document.createElement('div');
-    box.className = 'regra-sync';
-    const tit = document.createElement('div');
-    tit.className = 'regra-sync-rotas';
-    tit.textContent = item.path;
-    box.appendChild(tit);
-    for (const v of item.versoes) {
-      const row = document.createElement('div');
-      row.className = 'regra-sync-topo';
-      const info = document.createElement('span');
-      info.className = 'regra-sync-meta';
-      info.textContent = `Salva em ${quando(v.savedAt)} · ${fmt(v.size)}${v.enc ? ' · 🔒' : ''}`;
-      const bRes = document.createElement('button');
-      bRes.type = 'button';
-      bRes.className = 'sec';
-      bRes.style.padding = '4px 10px';
-      bRes.style.fontSize = '12px';
-      bRes.textContent = 'Restaurar para o PC';
-      bRes.onclick = async () => {
-        if (!confirm(`Restaurar esta versão de "${item.path}" para "${r.localDir}" (sobrescrevendo se existir)?`)) return;
-        const ok = await chamar(bRes, 'pastaSyncRestaurarVersao', item.path, v.id, r.id);
-        if (ok) toast(`Versão restaurada em: ${ok.destPath}`);
-      };
-      row.append(info, bRes);
-      box.appendChild(row);
-    }
-    lista.appendChild(box);
-  }
+  itensVersoesCache = Array.isArray(itens) ? itens : [];
+  renderListaVersoesAtual();
   card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+if ($('filtroVersoesPastaSync')) {
+  $('filtroVersoesPastaSync').oninput = () => renderListaVersoesAtual();
+}
+if ($('btToggleExpandirVersoes')) {
+  $('btToggleExpandirVersoes').onclick = () => {
+    versoesExpandidas = !versoesExpandidas;
+    $('btToggleExpandirVersoes').textContent = versoesExpandidas ? 'Recolher tudo' : 'Expandir tudo';
+    renderListaVersoesAtual();
+  };
+}
+if ($('btAplicarRetencaoRegra')) {
+  $('btAplicarRetencaoRegra').onclick = async () => {
+    if (!regraVersoesAtual) return;
+    const { retencaoTipo, retencaoValor } = lerRetencaoSelect($('selRetencaoRegraAtual'), $('inpRetencaoRegraCustom'));
+    if (retencaoTipo === 'nenhuma' && itensVersoesCache.length) {
+      if (!confirm('Mudar para "Não guardar versões antigas" vai apagar as versões antigas já salvas desta pasta. Continuar?')) return;
+    }
+    const ok = await chamar($('btAplicarRetencaoRegra'), 'pastaSyncAtualizar', regraVersoesAtual.id, {
+      retencaoTipo,
+      retencaoValor,
+    });
+    if (ok) {
+      regraVersoesAtual.retencaoTipo = retencaoTipo;
+      regraVersoesAtual.retencaoValor = retencaoValor;
+      const itens = await chamar(null, 'pastaSyncListarVersoes', regraVersoesAtual.id);
+      itensVersoesCache = Array.isArray(itens) ? itens : [];
+      renderListaVersoesAtual();
+      toast('Limite de versões atualizado!');
+    }
+  };
+}
+if ($('btLimparVersoesPastaSync')) {
+  $('btLimparVersoesPastaSync').onclick = async () => {
+    if (!regraVersoesAtual) return;
+    if (!confirm(`Apagar TODAS as versões antigas salvas de "${regraVersoesAtual.remoteDir}"? Os arquivos atuais no TeleDisco não serão afetados.`)) return;
+    const ok = await chamar($('btLimparVersoesPastaSync'), 'pastaSyncLimparVersoes', regraVersoesAtual.id);
+    if (ok) {
+      itensVersoesCache = [];
+      renderListaVersoesAtual();
+      toast('Histórico de versões limpo.');
+    }
+  };
 }
 if ($('btFecharVersoesPastaSync')) $('btFecharVersoesPastaSync').onclick = () => {
   if ($('cartaoVersoesPastaSync')) $('cartaoVersoesPastaSync').classList.add('oculto');
+  regraVersoesAtual = null;
 };
 
 if ($('btAdicionarPastaSync')) $('btAdicionarPastaSync').onclick = async () => {
   const localDir = $('inpPastaLocalSync').value.trim();
   const remoteDir = ($('inpPastaRemotaSync') && $('inpPastaRemotaSync').value.trim()) || '/';
   if (!localDir) return toast('Escolha a pasta do PC primeiro.', true);
-  const [retencaoTipo, retencaoValor] = ($('selRetencaoPastaSync')?.value || 'ultimas:5').split(':');
+  const { retencaoTipo, retencaoValor } = lerRetencaoSelect($('selRetencaoPastaSync'), $('inpRetencaoCustomPastaSync'));
   const ok = await chamar($('btAdicionarPastaSync'), 'pastaSyncAdicionar', {
     localDir,
     remoteDir,
     modo: $('selModoPastaSync').value,
     estado: $('selEstadoPastaSync') ? $('selEstadoPastaSync').value : 'auto',
     retencaoTipo,
-    retencaoValor: Number(retencaoValor) || 5,
+    retencaoValor,
     lixeira: $('chkLixeiraPastaSync').checked,
     recursivo: $('chkRecursivoPastaSync').checked,
     ignorarPastasDev: $('chkIgnorarDevPastaSync') ? $('chkIgnorarDevPastaSync').checked : true,

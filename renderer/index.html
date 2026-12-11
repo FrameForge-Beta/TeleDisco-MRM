@@ -434,15 +434,22 @@
               <option value="pausado">Pausado</option>
             </select>
           </label>
-          <label>Histórico de versões antigas (estilo GitHub)
-            <select id="selRetencaoPastaSync">
-              <option value="ultimas:5">Guardar últimas 5 versões</option>
-              <option value="ultimas:10">Guardar últimas 10 versões</option>
-              <option value="dias:30">Guardar versões por 30 dias</option>
-              <option value="dias:90">Guardar versões por 90 dias</option>
-              <option value="sempre:0">Guardar versões para sempre</option>
-              <option value="nenhuma:0">Só versão atual (apagar antiga logo)</option>
-            </select>
+          <label>Histórico de versões antigas
+            <div class="linha-retencao">
+              <select id="selRetencaoPastaSync">
+                <option value="nenhuma:0">Não guardar versões antigas (só atual)</option>
+                <option value="ultimas:3">Guardar últimas 3 versões</option>
+                <option value="ultimas:5" selected>Guardar últimas 5 versões</option>
+                <option value="ultimas:10">Guardar últimas 10 versões</option>
+                <option value="ultimas:20">Guardar últimas 20 versões</option>
+                <option value="ultimas:custom">Limite personalizado (quantidade)...</option>
+                <option value="dias:30">Guardar versões por 30 dias</option>
+                <option value="dias:90">Guardar versões por 90 dias</option>
+                <option value="sempre:0">Guardar versões para sempre</option>
+              </select>
+              <input id="inpRetencaoCustomPastaSync" class="oculto" type="number" min="1" max="500" value="5"
+                title="Quantidade máxima de versões antigas por arquivo" style="width:90px">
+            </div>
           </label>
         </div>
 
@@ -492,11 +499,40 @@
 
       <div class="cartao oculto" id="cartaoVersoesPastaSync">
         <div class="topo-cartao">
-          <h2 id="titVersoesPastaSync">Histórico de versões</h2>
-          <button type="button" class="sec" id="btFecharVersoesPastaSync">Fechar</button>
+          <div>
+            <h2 id="titVersoesPastaSync">Histórico de versões</h2>
+            <p class="dica" id="resumoVersoesPastaSync" style="margin:4px 0 0">Restaure ou gerencie versões antigas desta pasta.</p>
+          </div>
+          <div class="acoes" style="margin:0">
+            <button type="button" class="perigo oculto" id="btLimparVersoesPastaSync">Limpar histórico</button>
+            <button type="button" class="sec" id="btFecharVersoesPastaSync">Fechar</button>
+          </div>
         </div>
-        <p class="dica">Restaure qualquer versão anterior diretamente para a pasta do PC.</p>
-        <div class="lista-regras-sync" id="listaVersoesPastaSync"></div>
+
+        <div class="versoes-config-bar">
+          <span class="versoes-config-lbl">Limite desta pasta:</span>
+          <select id="selRetencaoRegraAtual">
+            <option value="nenhuma:0">Não guardar versões antigas</option>
+            <option value="ultimas:3">Últimas 3 versões</option>
+            <option value="ultimas:5">Últimas 5 versões</option>
+            <option value="ultimas:10">Últimas 10 versões</option>
+            <option value="ultimas:20">Últimas 20 versões</option>
+            <option value="ultimas:custom">Personalizado (quantidade)...</option>
+            <option value="dias:30">Por 30 dias</option>
+            <option value="dias:90">Por 90 dias</option>
+            <option value="sempre:0">Para sempre</option>
+          </select>
+          <input id="inpRetencaoRegraCustom" class="oculto" type="number" min="1" max="500" value="5"
+            title="Máximo de versões antigas por arquivo" style="width:86px">
+          <button type="button" class="prim" id="btAplicarRetencaoRegra">Aplicar</button>
+        </div>
+
+        <div class="versoes-filtro-bar">
+          <input id="filtroVersoesPastaSync" placeholder="Filtrar por nome do arquivo ou subpasta..." spellcheck="false">
+          <button type="button" class="sec" id="btToggleExpandirVersoes">Expandir tudo</button>
+        </div>
+
+        <div class="lista-versoes-sync" id="listaVersoesPastaSync"></div>
       </div>
     </section>
 

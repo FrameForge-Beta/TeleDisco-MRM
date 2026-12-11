@@ -95,6 +95,7 @@ class PastaSyncManager {
         totalEnviados: Number(r.totalEnviados) || 0,
         ultimoEnvio: r.ultimoEnvio || null,
         enviadosCount: r.enviados ? Object.keys(r.enviados).length : 0,
+        versoesCount: this.engine.versoes ? this.engine.versoes.contarPorPrefixo(r.remoteDir).versoes : 0,
       };
     });
     return {
@@ -723,6 +724,28 @@ class PastaSyncManager {
     return this.engine.versoes.listarPorPrefixo(rule.remoteDir);
   }
 
+  async removerVersao(filePath, versionId) {
+    if (!this.engine.versoes) return { removed: 0 };
+    const parts = this.engine.versoes.removerVersao(filePath, versionId);
+    if (parts && parts.length) {
+      await this.engine.apagarOrfas(parts).catch(() => {});
+    }
+    this.engine._emit();
+    return { removed: parts ? parts.length : 0 };
+  }
+
+  async limparVersoesRegra(ruleId) {
+    const rule = this._regrasRaw().find((r) => r.id === ruleId);
+    if (!rule) throw new Error('Regra não encontrada.');
+    if (!this.engine.versoes) return { removed: 0 };
+    const parts = this.engine.versoes.limparPorPrefixo(rule.remoteDir);
+    if (parts && parts.length) {
+      await this.engine.apagarOrfas(parts).catch(() => {});
+    }
+    this.engine._emit();
+    return { removed: parts ? parts.length : 0 };
+  }
+
   async restaurarVersao(filePath, versionId, ruleId) {
     if (!this.engine.tg || !this.engine.tg.peer) throw new Error('Conecte ao Telegram primeiro.');
     if (!this.engine.versoes) throw new Error('Histórico de versões indisponível.');
@@ -806,6 +829,13 @@ class PastaSyncManager {
     if (patch.ignorarPastasDev !== undefined) r.ignorarPastasDev = !!patch.ignorarPastasDev;
     if (patch.retencaoTipo !== undefined) r.retencaoTipo = patch.retencaoTipo;
     if (patch.retencaoValor !== undefined) r.retencaoValor = Math.max(1, Number(patch.retencaoValor) || 5);
+    if ((patch.retencaoTipo !== undefined || patch.retencaoValor !== undefined) && this.engine.versoes) {
+      const rem = this.engine.versoes.aplicarRetencao(r.remoteDir, {
+        tipo: r.retencaoTipo || 'nenhuma',
+        valor: r.retencaoValor || 5,
+      });
+      if (rem && rem.length) this.engine.apagarOrfas(rem).catch(() => {});
+    }
     if (patch.remoteDir !== undefined) r.remoteDir = normalizaRemote(patch.remoteDir);
     if (patch.minTamMB !== undefined) r.minTamMB = Math.max(0, Number(patch.minTamMB) || 0);
     if (patch.minIdadeSeg !== undefined) r.minIdadeSeg = Math.max(4, Number(patch.minIdadeSeg) || 5);
