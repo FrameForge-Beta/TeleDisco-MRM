@@ -35,6 +35,11 @@ function estadoDeRegra(r) {
   return r.ativo === false ? 'pausado' : 'auto';
 }
 
+function modoDeRegra(m) {
+  if (m === 'copiar' || m === 'espelho' || m === 'mover') return m;
+  return 'mover';
+}
+
 class PastaSyncManager {
   constructor({ engine, trashItem }) {
     this.engine = engine;
@@ -76,7 +81,7 @@ class PastaSyncManager {
         id: r.id,
         localDir: r.localDir,
         remoteDir: r.remoteDir,
-        modo: r.modo === 'copiar' ? 'copiar' : 'mover',
+        modo: modoDeRegra(r.modo),
         estado,
         ativo: estado !== 'pausado',
         lixeira: r.lixeira !== false,
@@ -150,11 +155,15 @@ class PastaSyncManager {
         continue;
       }
       try {
-        const w = fs.watch(r.localDir, { recursive: r.recursivo !== false }, (_ev, filename) => {
+        const w = fs.watch(r.localDir, { recursive: r.recursivo !== false }, (ev, filename) => {
           if (!filename || this.cancelled || !this.ativoGlobal()) return;
           const full = path.join(r.localDir, String(filename));
           const sup = this.suppressed.get(full.toLowerCase());
           if (sup && sup > Date.now()) return;
+          if (modoDeRegra(r.modo) === 'espelho' && ev === 'rename' && !fs.existsSync(full)) {
+            this._agendarReconciliacaoEspelho(r.id);
+            return;
+          }
           this._enfileirarSeElegivel(r, full);
         });
         w.on('error', (err) => {
@@ -188,6 +197,18 @@ class PastaSyncManager {
     if (rule.recursivo === false && (rel.includes(path.sep) || rel.includes('/'))) return true;
     if (this._temPastaIgnorada(rule, rel)) return true;
     return false;
+  }
+
+  _agendarReconciliacaoEspelho(ruleId) {
+    if (!this._espelhoTimers) this._espelhoTimers = new Map();
+    clearTimeout(this._espelhoTimers.get(ruleId));
+    const t = setTimeout(() => {
+      this._espelhoTimers.delete(ruleId);
+      if (this.iniciado && this.ativoGlobal() && !this.cancelled) {
+        this.verificarAgora(ruleId, false).catch(() => {});
+      }
+    }, 3000);
+    this._espelhoTimers.set(ruleId, t);
   }
 
   _enfileirarSeElegivel(rule, fullPath, dueAt) {
@@ -241,6 +262,7 @@ class PastaSyncManager {
       for (const r of regras) {
         if (!r.localDir || !fs.existsSync(r.localDir)) continue;
         const presentes = new Set();
+        const presentesDirs = new Set();
         let visited = 0;
         const walk = async (dir) => {
           let entries;
@@ -252,21 +274,29 @@ class PastaSyncManager {
             if (ent.isSymbolicLink()) continue;
             if (ent.isDirectory()) {
               if (r.ignorarPastasDev !== false && IGNORAR_PASTAS_DEV.has(ent.name.toLowerCase())) continue;
+              const relDir = path.relative(r.localDir, full).replace(/\\/g, '/').toLowerCase();
+              if (relDir) presentesDirs.add(relDir);
               if (r.recursivo !== false) await walk(full);
             } else if (ent.isFile()) {
-              const rel = path.relative(r.localDir, full).replace(/\\/g, '/').toLowerCase();
-              presentes.add(rel);
-              this._enfileirarSeElegivel(r, full, Date.now() + 400);
+              if (!this._deveIgnorar(r, full)) {
+                const rel = path.relative(r.localDir, full).replace(/\\/g, '/').toLowerCase();
+                presentes.add(rel);
+                this._enfileirarSeElegivel(r, full, Date.now() + 400);
+              }
             }
           }
         };
         await walk(r.localDir);
-        if (r.modo === 'copiar' && r.enviados) {
+        const modoR = modoDeRegra(r.modo);
+        if ((modoR === 'copiar' || modoR === 'espelho') && r.enviados) {
           let limpou = false;
           for (const k of Object.keys(r.enviados)) {
             if (!presentes.has(k)) { delete r.enviados[k]; limpou = true; }
           }
           if (limpou) this._save();
+        }
+        if (modoR === 'espelho' && !this.cancelled) {
+          await this._reconciliarEspelho1Para1(r, presentes, presentesDirs);
         }
       }
       // Limpeza leve de versões expiradas por tempo
@@ -278,6 +308,73 @@ class PastaSyncManager {
       return this.pending.size;
     } finally {
       this.scanning = false;
+      this.engine._emit();
+    }
+  }
+
+  /** Remove do TeleDisco arquivos e subpastas que já não existem na pasta local (Espelho 1:1). */
+  async _reconciliarEspelho1Para1(rule, presentesArqs, presentesDirs) {
+    if (!rule.localDir || !fs.existsSync(rule.localDir)) return;
+    const remoteBase = normalizaRemote(rule.remoteDir);
+    const rootNode = this.engine.index.get(remoteBase);
+    if (!rootNode || rootNode.type !== 'dir') return;
+
+    const baseLen = remoteBase === '/' ? 1 : remoteBase.length + 1;
+    const arqsRemover = [];
+    const dirsRemotos = [];
+
+    const walkIdx = (k) => {
+      for (const ck of [...(this.engine.index.children.get(k) || [])]) {
+        const nd = this.engine.index.nodes.get(ck);
+        if (!nd) continue;
+        const relLower = nd.path.slice(baseLen).toLowerCase();
+        if (nd.type === 'dir') {
+          walkIdx(ck);
+          if (relLower && !presentesDirs.has(relLower)) dirsRemotos.push(nd.path);
+        } else if (nd.type === 'file') {
+          if (relLower && !presentesArqs.has(relLower)) arqsRemover.push(nd.path);
+        }
+      }
+    };
+    walkIdx(keyOf(remoteBase));
+
+    let remArqs = 0;
+    let remDirs = 0;
+    const partesOrfas = [];
+    const retencao = {
+      tipo: rule.retencaoTipo || 'ultimas',
+      valor: Number(rule.retencaoValor) || 5,
+    };
+
+    for (const p of arqsRemover) {
+      const nd = this.engine.index.get(p);
+      if (!nd || nd.type !== 'file') continue;
+      const snap = { size: nd.size, mtime: nd.mtime, parts: nd.parts, enc: nd.enc };
+      const removed = this.engine.index.remove(p);
+      const paraApagar = this.engine.versoes
+        ? this.engine.versoes.registrar(p, snap, retencao)
+        : removed;
+      partesOrfas.push(...paraApagar);
+      remArqs++;
+    }
+
+    // Remove subpastas vazias que não existem mais no PC (da mais funda para a mais rasa)
+    dirsRemotos.sort((a, b) => b.length - a.length);
+    for (const d of dirsRemotos) {
+      const k = keyOf(d);
+      const nd = this.engine.index.nodes.get(k);
+      if (!nd || nd.type !== 'dir') continue;
+      const filhos = this.engine.index.children.get(k);
+      if (!filhos || filhos.size === 0) {
+        this.engine.index.remove(d);
+        remDirs++;
+      }
+    }
+
+    if (remArqs || remDirs) {
+      this.engine.index.saveNow();
+      if (partesOrfas.length) await this.engine.apagarOrfas(partesOrfas).catch(() => {});
+      this.engine.log(`Sincronia de Pastas (Espelho 1:1): removidos ${remArqs} arquivo(s) e ${remDirs} pasta(s) em "${remoteBase}" para ficar idêntico ao PC.`);
       this.engine._emit();
     }
   }
@@ -357,7 +454,8 @@ class PastaSyncManager {
     const relUnix = rel.replace(/\\/g, '/');
     const relKey = relUnix.toLowerCase();
 
-    if (rule.modo === 'copiar' && rule.enviados && rule.enviados[relKey]) {
+    const modoR = modoDeRegra(rule.modo);
+    if ((modoR === 'copiar' || modoR === 'espelho') && rule.enviados && rule.enviados[relKey]) {
       const prev = rule.enviados[relKey];
       if (prev.size === stat.size && Math.abs(prev.mtimeMs - stat.mtimeMs) < 1000) return null;
     }
@@ -413,7 +511,7 @@ class PastaSyncManager {
       file: name,
       rel: relUnix,
       destPath,
-      modo: rule.modo === 'copiar' ? 'copiar' : 'mover',
+      modo: modoR,
       done: 0,
       total: stat2.size,
     };
@@ -493,7 +591,7 @@ class PastaSyncManager {
       });
 
       const retencao = {
-        tipo: rule.retencaoTipo || (rule.modo === 'copiar' ? 'ultimas' : 'nenhuma'),
+        tipo: rule.retencaoTipo || (modoR !== 'mover' ? 'ultimas' : 'nenhuma'),
         valor: Number(rule.retencaoValor) || 5,
       };
       const paraApagar = (this.engine.versoes && oldSnapshot)
@@ -599,7 +697,7 @@ class PastaSyncManager {
             if (this.job) { this.job.done += len; this.engine._emit(); }
           },
         });
-        if (rule.modo === 'copiar') {
+        if (modoDeRegra(rule.modo) !== 'mover') {
           try {
             const st = fs.statSync(destLocal);
             rule.enviados = rule.enviados || {};
@@ -662,7 +760,7 @@ class PastaSyncManager {
       throw new Error('Escolha uma pasta válida no PC.');
     }
     const remoteDir = normalizaRemote(o?.remoteDir || '/Sincronizados');
-    const modo = o?.modo === 'copiar' ? 'copiar' : 'mover';
+    const modo = modoDeRegra(o?.modo);
     const estado = (o?.estado === 'manual' || o?.estado === 'pausado') ? o.estado : 'auto';
     const regra = {
       id: crypto.randomBytes(6).toString('hex'),
@@ -674,7 +772,7 @@ class PastaSyncManager {
       lixeira: o?.lixeira !== false,
       recursivo: o?.recursivo !== false,
       ignorarPastasDev: o?.ignorarPastasDev !== false,
-      retencaoTipo: o?.retencaoTipo || (modo === 'copiar' ? 'ultimas' : 'nenhuma'),
+      retencaoTipo: o?.retencaoTipo || (modo !== 'mover' ? 'ultimas' : 'nenhuma'),
       retencaoValor: Math.max(1, Number(o?.retencaoValor) || 5),
       minTamMB: Math.max(0, Number(o?.minTamMB) || 0),
       minIdadeSeg: Math.max(4, Number(o?.minIdadeSeg) || 5),
@@ -702,7 +800,7 @@ class PastaSyncManager {
       r.ativo = !!patch.ativo;
       r.estado = r.ativo ? 'auto' : 'pausado';
     }
-    if (patch.modo !== undefined) r.modo = patch.modo === 'copiar' ? 'copiar' : 'mover';
+    if (patch.modo !== undefined) r.modo = modoDeRegra(patch.modo);
     if (patch.lixeira !== undefined) r.lixeira = !!patch.lixeira;
     if (patch.recursivo !== undefined) r.recursivo = !!patch.recursivo;
     if (patch.ignorarPastasDev !== undefined) r.ignorarPastasDev = !!patch.ignorarPastasDev;

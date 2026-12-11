@@ -1,5 +1,5 @@
 #define AppName "TeleDisco MRM"
-#define AppVersion "1.1.0"
+#define AppVersion "1.1.1"
 #define AppPublisher "FrameForge-Beta / TheKillerMRM"
 #define AppExeName "TeleDisco MRM.exe"
 
@@ -14,19 +14,19 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64
-OutputDir=c:\Users\TheKillerMRM\Desktop\O projeto em teste\dist-teledisco-mrm
+OutputDir=C:\Users\TheKillerMRM\Desktop\O projeto em teste\TeleDisco-MRM\releases-v1.1.1
 OutputBaseFilename=TeleDisco-MRM-Setup
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
 Uninstallable=yes
-SetupIconFile=c:\Users\TheKillerMRM\Desktop\O projeto em teste\TeleDisco-MRM-0.9.2-portatil\resources\icon.ico
+SetupIconFile=C:\Users\TheKillerMRM\Desktop\O projeto em teste\TeleDisco-MRM\v0.9.2-portatil\resources\icon.ico
 
 [Tasks]
 Name: "desktopicon"; Description: "Criar um atalho na área de trabalho"; GroupDescription: "Atalhos:"
 
 [Files]
-Source: "c:\Users\TheKillerMRM\Desktop\O projeto em teste\TeleDisco-MRM-0.9.2-portatil\*"; DestDir: "{app}"; Excludes: "NUL,portable.flag,resources\app.asar.extracted,resources\app.asar.extracted\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "C:\Users\TheKillerMRM\Desktop\O projeto em teste\TeleDisco-MRM\v0.9.2-portatil\*"; DestDir: "{app}"; Excludes: "NUL,portable.flag,resources\src,resources\src\*,resources\renderer,resources\renderer\*,resources\node_modules,resources\node_modules\*,resources\assets,resources\assets\*,resources\main.js,resources\preload.js,resources\package.json,resources\package-lock.json"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"

@@ -1448,7 +1448,9 @@ function renderPastaSync(ps) {
     meta.className = 'regra-sync-meta';
     const modoTxt = r.modo === 'mover'
       ? (r.lixeira ? 'Mover (Lixeira)' : 'Mover (Apagar)')
-      : 'Espelhar';
+      : r.modo === 'espelho'
+        ? 'Espelho 1:1 (idêntico ao PC)'
+        : 'Espelhar seguro';
     const retTxt = r.retencaoTipo === 'sempre' ? 'Histórico: sempre'
       : r.retencaoTipo === 'dias' ? `Histórico: ${r.retencaoValor}d`
       : r.retencaoTipo === 'ultimas' ? `Histórico: últimas ${r.retencaoValor}`
@@ -1498,9 +1500,9 @@ function renderPastaSync(ps) {
 
     const selModo = document.createElement('select');
     selModo.className = 'regra-sync-estado';
-    selModo.title = 'O que fazer com os arquivos locais após enviar';
-    selModo.innerHTML = '<option value="mover">Mover (apaga do PC)</option><option value="copiar">Espelhar (mantém no PC)</option>';
-    selModo.value = r.modo === 'copiar' ? 'copiar' : 'mover';
+    selModo.title = 'Comportamento da sincronia desta pasta';
+    selModo.innerHTML = '<option value="mover">Mover (apaga do PC)</option><option value="copiar">Espelhar (nunca apaga na nuvem)</option><option value="espelho">Espelho 1:1 (idêntico ao PC)</option>';
+    selModo.value = (r.modo === 'copiar' || r.modo === 'espelho') ? r.modo : 'mover';
     selModo.onchange = () => chamar(selModo, 'pastaSyncAtualizar', r.id, { modo: selModo.value });
 
     const bAbrir = document.createElement('button');
