@@ -1363,6 +1363,8 @@ async function carregarExploradorPastaSync() {
   }
 }
 
+let ultimoPastaSyncAssin = null;
+
 function renderPastaSync(ps) {
   if (!ps) return;
   const badge = $('badgePastaSyncStatus');
@@ -1406,11 +1408,25 @@ function renderPastaSync(ps) {
 
   const lista = $('listaRegrasPastaSync');
   if (!lista) return;
-  const regras = ps.regras || [];
-  if (!regras.length) {
-    lista.innerHTML = '<p class="vazio">Nenhuma pasta configurada ainda.</p>';
+  if (document.activeElement && lista.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') {
     return;
   }
+  const regras = ps.regras || [];
+  if (!regras.length) {
+    if (ultimoPastaSyncAssin !== 'vazio') {
+      ultimoPastaSyncAssin = 'vazio';
+      lista.innerHTML = '<p class="vazio">Nenhuma pasta configurada ainda.</p>';
+    }
+    return;
+  }
+  const assin = JSON.stringify(regras.map((r) => [
+    r.id, r.localDir, r.remoteDir, r.estado || (r.ativo ? 'auto' : 'pausado'),
+    r.modo, r.lixeira, r.retencaoTipo, r.retencaoValor,
+    r.totalEnviados || 0, r.ultimoEnvio || 0,
+    r.recursivo, r.ignorarPastasDev, r.minIdadeSeg, r.minTamMB,
+  ]));
+  if (assin === ultimoPastaSyncAssin) return;
+  ultimoPastaSyncAssin = assin;
   lista.innerHTML = '';
   for (const r of regras) {
     const stRegra = r.estado || (r.ativo ? 'auto' : 'pausado');
@@ -1441,7 +1457,7 @@ function renderPastaSync(ps) {
     selSt.title = 'Modo de sincronização desta pasta';
     selSt.innerHTML = '<option value="auto">🟢 Automático</option><option value="manual">🔵 Manual</option><option value="pausado">⏸ Pausado</option>';
     selSt.value = stRegra;
-    selSt.onchange = () => chamar(selSt, 'pastaSyncAtualizar', r.id, { estado: selSt.value });
+    selSt.onchange = () => { selSt.blur(); chamar(selSt, 'pastaSyncAtualizar', r.id, { estado: selSt.value }); };
     topo.append(titWrap, selSt);
 
     const meta = document.createElement('div');
@@ -1503,7 +1519,7 @@ function renderPastaSync(ps) {
     selModo.title = 'Comportamento da sincronia desta pasta';
     selModo.innerHTML = '<option value="mover">Mover (apaga do PC)</option><option value="copiar">Espelhar (nunca apaga na nuvem)</option><option value="espelho">Espelho 1:1 (idêntico ao PC)</option>';
     selModo.value = (r.modo === 'copiar' || r.modo === 'espelho') ? r.modo : 'mover';
-    selModo.onchange = () => chamar(selModo, 'pastaSyncAtualizar', r.id, { modo: selModo.value });
+    selModo.onchange = () => { selModo.blur(); chamar(selModo, 'pastaSyncAtualizar', r.id, { modo: selModo.value }); };
 
     const bAbrir = document.createElement('button');
     bAbrir.type = 'button'; bAbrir.className = 'sec';
